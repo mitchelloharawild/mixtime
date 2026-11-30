@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">mixtime</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.5.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.5.2</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -34,11 +34,18 @@
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
       <img src="../logo.svg" class="logo" alt=""><h1>Changelog</h1>
-      <small>Source: <a href="https://github.com/mitchelloharawild/mixtime/blob/v0.5.1/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
+      <small>Source: <a href="https://github.com/mitchelloharawild/mixtime/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
     <div class="section level2">
-<h2 class="pkg-version" data-toc-text="0.5.1" id="mixtime-051">mixtime 0.5.1<a class="anchor" aria-label="anchor" href="#mixtime-051"></a></h2>
+<h2 class="pkg-version" data-toc-text="0.5.2" id="mixtime-052">mixtime 0.5.2<a class="anchor" aria-label="anchor" href="#mixtime-052"></a></h2>
+<div class="section level3">
+<h3 id="bug-fixes-0-5-2">Bug fixes<a class="anchor" aria-label="anchor" href="#bug-fixes-0-5-2"></a></h3>
+<ul><li>mixtime now requires S7 (&gt;= 1.0.0). A mixtime binary built with S7 1.0.0 fails to load with S7 0.2.2 if ggplot2 or tsibble is loaded (<a href="https://github.com/mitchelloharawild/mixtime/issues/109" class="external-link">#109</a>).</li>
+</ul></div>
+</div>
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.5.1" id="mixtime-051">mixtime 0.5.1<a class="anchor" aria-label="anchor" href="#mixtime-051"></a></h2><p class="text-muted">CRAN release: 2026-11-26</p>
 <div class="section level3">
 <h3 id="breaking-changes-0-5-1">Breaking changes<a class="anchor" aria-label="anchor" href="#breaking-changes-0-5-1"></a></h3>
 <ul><li>With vecvec 2.0.0, base R and C code such as <code><a href="https://rdrr.io/r/stats/lm.html" class="external-link">lm()</a></code> and <code><a href="https://rdrr.io/r/stats/prcomp.html" class="external-link">prcomp()</a></code> reads a mixtime of a single time type the same way as its underlying time vector, so cyclical time is read as its stored value rather than its position in the cycle (use <code><a href="https://rdrr.io/r/base/numeric.html" class="external-link">as.numeric()</a></code> for that). Modelling functions now error for mixtimes of mixed time types.</li>
