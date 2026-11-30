@@ -1,4 +1,9 @@
-# mixtime (development version)
+# mixtime 0.5.2
+
+## Bug fixes
+
+* mixtime now requires S7 (>= 1.0.0). A mixtime binary built with S7 1.0.0 fails
+  to load with S7 0.2.2 if ggplot2 or tsibble is loaded (#109).
 
 # mixtime 0.5.1
 
