@@ -25,7 +25,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">mixtime</a>
 
-    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="In-development version">0.5.1.9000</small>
+    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="In-development version">0.5.2.9000</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -90,10 +90,10 @@ preserves.</p>
 <p>Calendar arithmetic shifts a time point by decomposing it into
 calendar components, shifting the component that matches the duration,
 and recomposing the result. Adding one month to
-<code>2021-01-31 09:30:00</code> decomposes it into the month (January
-2021), and finer components (day of the month 31 at time of day 09:30),
-then increments the month to February 2021 producing the invalid time
-point of <code>2021-02-31 09:30:00</code>.</p>
+<code>2026-01-31 09:30</code> decomposes it into the month (January
+2026), and finer components (day of the month 31 at time of day 09:30),
+then increments the month to February 2026 producing the invalid time
+point of <code>2026-02-31 09:30</code>.</p>
 <p>Recomposing only fails when a component’s valid range depends on the
 components around it. There are always 24 hours in a day and 60 minutes
 in an hour, so shifting by hours or minutes never produces an invalid
@@ -103,14 +103,14 @@ month has an <em>irregular cardinality</em> with respect to months, and
 day 31 is invalid in February.</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Valid: day 15 exists in every month</span></span>
-<span><span class="fu"><a href="../reference/linear_time_helpers.html">date</a></span><span class="op">(</span><span class="st">"2021-01-15"</span><span class="op">)</span> <span class="op">+</span> <span class="fu"><a href="../reference/duration_helpers.html">months</a></span><span class="op">(</span><span class="fl">1L</span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/linear_time_helpers.html">date</a></span><span class="op">(</span><span class="st">"2026-01-15"</span><span class="op">)</span> <span class="op">+</span> <span class="fu"><a href="../reference/duration_helpers.html">months</a></span><span class="op">(</span><span class="fl">1L</span><span class="op">)</span></span>
 <span><span class="co">#&gt; &lt;mixtime[1]&gt;</span></span>
-<span><span class="co">#&gt; [1] 2021-02-15</span></span>
+<span><span class="co">#&gt; [1] 2026-02-15</span></span>
 <span></span>
-<span><span class="co"># Invalid: February 2021 has no day 31</span></span>
-<span><span class="fu"><a href="../reference/linear_time_helpers.html">datetime</a></span><span class="op">(</span><span class="st">"2021-01-31 09:30:00"</span><span class="op">)</span> <span class="op">+</span> <span class="fu"><a href="../reference/duration_helpers.html">months</a></span><span class="op">(</span><span class="fl">1L</span><span class="op">)</span></span>
+<span><span class="co"># Invalid: February 2026 has no day 31</span></span>
+<span><span class="fu"><a href="../reference/linear_time.html">linear_time</a></span><span class="op">(</span><span class="st">"2026-01-31 09:30"</span>, chronon <span class="op">=</span> <span class="fu">minute</span><span class="op">(</span><span class="fl">1L</span><span class="op">)</span>, calendar <span class="op">=</span> <span class="va">cal_gregorian</span><span class="op">)</span> <span class="op">+</span> <span class="fu"><a href="../reference/duration_helpers.html">months</a></span><span class="op">(</span><span class="fl">1L</span><span class="op">)</span></span>
 <span><span class="co">#&gt; &lt;mixtime[1]&gt;</span></span>
-<span><span class="co">#&gt; [1] 2021-02-28 09:30:00</span></span></code></pre></div>
+<span><span class="co">#&gt; [1] 2026-02-28 09:30</span></span></code></pre></div>
 <p>Only the invalid component needs resolving. In the example above, the
 month and the time of day are both still valid, and only the day of the
 month is out of range.</p>
@@ -135,28 +135,28 @@ number of times into another, such as leap days within years, or the
 local clock time: one day after 09:00 is 09:00 the next day, even if the
 day is only 23 hours long. When daylight saving starts, the clocks skip
 part of the day, and a local time in that gap doesn’t exist.</p>
-<p>In Melbourne, the clocks went forward from 02:00 to 03:00 on 5
-October 2025, so 02:30 that day never happened.</p>
+<p>In Melbourne, the clocks went forward from 02:00 to 03:00 on 4
+October 2026, so 02:30 that day never happened.</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">x</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/linear_time_helpers.html">datetime</a></span><span class="op">(</span><span class="st">"2025-10-04 02:30:00"</span>, tz <span class="op">=</span> <span class="st">"Australia/Melbourne"</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="va">x</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/linear_time.html">linear_time</a></span><span class="op">(</span><span class="st">"2026-10-03 02:30"</span>, chronon <span class="op">=</span> <span class="fu">minute</span><span class="op">(</span><span class="fl">1L</span>, tz <span class="op">=</span> <span class="st">"Australia/Melbourne"</span><span class="op">)</span>, calendar <span class="op">=</span> <span class="va">cal_gregorian</span><span class="op">)</span></span>
 <span><span class="va">x</span> <span class="op">+</span> <span class="fu"><a href="../reference/duration_helpers.html">days</a></span><span class="op">(</span><span class="fl">1L</span><span class="op">)</span></span>
 <span><span class="co">#&gt; &lt;mixtime[1]&gt;</span></span>
-<span><span class="co">#&gt; [1] 2025-10-05 01:30:00 AEST</span></span></code></pre></div>
+<span><span class="co">#&gt; [1] 2026-10-04 01:30 AEST</span></span></code></pre></div>
 <p>Shifting by hours, minutes or seconds adds elapsed time instead, so
 it never lands in a gap. Twenty-four hours after 02:30 is 03:30, since
 one hour was skipped.</p>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">x</span> <span class="op">+</span> <span class="fu"><a href="../reference/duration_helpers.html">hours</a></span><span class="op">(</span><span class="fl">24L</span><span class="op">)</span></span>
 <span><span class="co">#&gt; &lt;mixtime[1]&gt;</span></span>
-<span><span class="co">#&gt; [1] 2025-10-05 03:30:00 AEDT</span></span></code></pre></div>
+<span><span class="co">#&gt; [1] 2026-10-04 03:30 AEDT</span></span></code></pre></div>
 <p>When daylight saving ends, the clocks repeat part of the day, and a
 local time in the overlap happens twice. Such a time is
 <em>ambiguous</em> rather than invalid, and mixtime resolves it to its
 earliest occurrence (equivalent to 24 hours for day increments).</p>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/linear_time_helpers.html">datetime</a></span><span class="op">(</span><span class="st">"2025-04-05 02:30:00"</span>, tz <span class="op">=</span> <span class="st">"Australia/Melbourne"</span><span class="op">)</span> <span class="op">+</span> <span class="fu"><a href="../reference/duration_helpers.html">days</a></span><span class="op">(</span><span class="fl">1L</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/linear_time_helpers.html">datetime</a></span><span class="op">(</span><span class="st">"2026-04-04 02:30:00"</span>, tz <span class="op">=</span> <span class="st">"Australia/Melbourne"</span><span class="op">)</span> <span class="op">+</span> <span class="fu"><a href="../reference/duration_helpers.html">days</a></span><span class="op">(</span><span class="fl">1L</span><span class="op">)</span></span>
 <span><span class="co">#&gt; &lt;mixtime[1]&gt;</span></span>
-<span><span class="co">#&gt; [1] 2025-04-06 02:30:00 AEDT</span></span></code></pre></div>
+<span><span class="co">#&gt; [1] 2026-04-05 02:30:00 AEDT</span></span></code></pre></div>
 </div>
 <div class="section level3">
 <h3 id="parsing">Parsing<a class="anchor" aria-label="anchor" href="#parsing"></a>
@@ -170,7 +170,7 @@ exist in the calendar, and local times skipped in the time zone.</p>
 <span><span class="co">#&gt; <span style="color: #BB0000;">✖</span> <span style="color: #0000BB;">"2026-02-30"</span></span></span>
 <span><span class="co">#&gt; &lt;mixtime[1]&gt;</span></span>
 <span><span class="co">#&gt; [1] NA</span></span>
-<span><span class="fu"><a href="../reference/linear_time_helpers.html">datetime</a></span><span class="op">(</span><span class="st">"2025-10-05 02:30:00"</span>, tz <span class="op">=</span> <span class="st">"Australia/Melbourne"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/linear_time_helpers.html">datetime</a></span><span class="op">(</span><span class="st">"2026-10-04 02:30:00"</span>, tz <span class="op">=</span> <span class="st">"Australia/Melbourne"</span><span class="op">)</span></span>
 <span><span class="co">#&gt; Warning: 1 value does not exist in time zone <span style="color: #0000BB;">"Australia/Melbourne"</span> and was set to `NA`.</span></span>
 <span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> It falls in local time skipped by a time zone change (e.g. when daylight</span></span>
 <span><span class="co">#&gt;   saving starts).</span></span>
@@ -187,9 +187,9 @@ argument.</p>
 <p><code><a href="../reference/time_shift.html">time_shift()</a></code> and <code><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq()</a></code> resolve invalid time
 points with their <code>on_invalid</code> argument. The table below
 shows each strategy applied to the invalid
-<code>2021-02-31 09:30:00</code>, from adding one month to
-<code>2021-01-31 09:30:00</code>. Each strategy keeps a different aspect
-of the intended result, at the expense of others.</p>
+<code>2026-02-31 09:30</code>, from adding one month to
+<code>2026-01-31 09:30</code>. Each strategy keeps a different aspect of
+the intended result, at the expense of others.</p>
 <table class="table">
 <colgroup>
 <col width="25%">
@@ -207,25 +207,25 @@ of the intended result, at the expense of others.</p>
 <tr class="odd">
 <td>
 <code>"clamp"</code> (default)</td>
-<td><code>2021-02-28 09:30:00</code></td>
+<td><code>2026-02-28 09:30</code></td>
 <td>target month; finer components</td>
 <td>target distance; order</td>
 </tr>
 <tr class="even">
 <td><code>"previous"</code></td>
-<td><code>2021-02-28 23:59:59</code></td>
+<td><code>2026-02-28 23:59</code></td>
 <td>target month; order</td>
 <td>finer components</td>
 </tr>
 <tr class="odd">
 <td><code>"next"</code></td>
-<td><code>2021-03-01 00:00:00</code></td>
+<td><code>2026-03-01 00:00</code></td>
 <td>order</td>
 <td>target month; finer components</td>
 </tr>
 <tr class="even">
 <td><code>"overflow"</code></td>
-<td><code>2021-03-03 09:30:00</code></td>
+<td><code>2026-03-03 09:30</code></td>
 <td>offset from the start of the target month; finer components</td>
 <td>target month; order</td>
 </tr>
@@ -244,8 +244,9 @@ of the intended result, at the expense of others.</p>
 </tr>
 </tbody>
 </table>
+<p><img src="figures/invalid-month-end.png" class="r-plt" alt="Timeline from 27 February to 3 March 2026, with the nonexistent 29 to 31 February as a gap. From the invalid 31 February 09:30, clamp moves back to 28 February 09:30, overflow forward to 3 March 09:30, previous to 28 February 23:59 just before the gap, and next to 1 March 00:00 just after it. Error stops at the invalid time with no result." width="100%"></p>
 <div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">x</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/linear_time_helpers.html">datetime</a></span><span class="op">(</span><span class="st">"2021-01-31 09:30:00"</span><span class="op">)</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="va">x</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/linear_time.html">linear_time</a></span><span class="op">(</span><span class="st">"2026-01-31 09:30"</span>, chronon <span class="op">=</span> <span class="fu">minute</span><span class="op">(</span><span class="fl">1L</span><span class="op">)</span>, calendar <span class="op">=</span> <span class="va">cal_gregorian</span><span class="op">)</span></span></code></pre></div>
 <div class="section level3">
 <h3 id="clamp">Clamp<a class="anchor" aria-label="anchor" href="#clamp"></a>
 </h3>
@@ -256,7 +257,7 @@ default, and what most people expect from adding months.</p>
 <div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/time_shift.html">time_shift</a></span><span class="op">(</span><span class="va">x</span>, <span class="fu"><a href="../reference/duration_helpers.html">months</a></span><span class="op">(</span><span class="fl">1L</span><span class="op">)</span>, on_invalid <span class="op">=</span> <span class="st">"clamp"</span><span class="op">)</span></span>
 <span><span class="co">#&gt; &lt;mixtime[1]&gt;</span></span>
-<span><span class="co">#&gt; [1] 2021-02-28 09:30:00</span></span></code></pre></div>
+<span><span class="co">#&gt; [1] 2026-02-28 09:30</span></span></code></pre></div>
 </div>
 <div class="section level3">
 <h3 id="previous-and-next">Previous and next<a class="anchor" aria-label="anchor" href="#previous-and-next"></a>
@@ -269,27 +270,30 @@ of day, since the result is at a boundary of the target month.</p>
 <div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/time_shift.html">time_shift</a></span><span class="op">(</span><span class="va">x</span>, <span class="fu"><a href="../reference/duration_helpers.html">months</a></span><span class="op">(</span><span class="fl">1L</span><span class="op">)</span>, on_invalid <span class="op">=</span> <span class="st">"previous"</span><span class="op">)</span></span>
 <span><span class="co">#&gt; &lt;mixtime[1]&gt;</span></span>
-<span><span class="co">#&gt; [1] 2021-02-28 23:59:59</span></span>
+<span><span class="co">#&gt; [1] 2026-02-28 23:59</span></span>
 <span><span class="fu"><a href="../reference/time_shift.html">time_shift</a></span><span class="op">(</span><span class="va">x</span>, <span class="fu"><a href="../reference/duration_helpers.html">months</a></span><span class="op">(</span><span class="fl">1L</span><span class="op">)</span>, on_invalid <span class="op">=</span> <span class="st">"next"</span><span class="op">)</span></span>
 <span><span class="co">#&gt; &lt;mixtime[1]&gt;</span></span>
-<span><span class="co">#&gt; [1] 2021-03-01 00:00:00</span></span></code></pre></div>
+<span><span class="co">#&gt; [1] 2026-03-01 00:00</span></span></code></pre></div>
 <p>For dates, <code>"previous"</code> gives the same result as
 <code>"clamp"</code>, since there are no finer components to keep.
 <code>"next"</code> gives the first day of the following month.</p>
 <div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/time_shift.html">time_shift</a></span><span class="op">(</span><span class="fu"><a href="../reference/linear_time_helpers.html">date</a></span><span class="op">(</span><span class="st">"2021-01-31"</span><span class="op">)</span>, <span class="fu"><a href="../reference/duration_helpers.html">months</a></span><span class="op">(</span><span class="fl">1L</span><span class="op">)</span>, on_invalid <span class="op">=</span> <span class="st">"previous"</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/time_shift.html">time_shift</a></span><span class="op">(</span><span class="fu"><a href="../reference/linear_time_helpers.html">date</a></span><span class="op">(</span><span class="st">"2026-01-31"</span><span class="op">)</span>, <span class="fu"><a href="../reference/duration_helpers.html">months</a></span><span class="op">(</span><span class="fl">1L</span><span class="op">)</span>, on_invalid <span class="op">=</span> <span class="st">"previous"</span><span class="op">)</span></span>
 <span><span class="co">#&gt; &lt;mixtime[1]&gt;</span></span>
-<span><span class="co">#&gt; [1] 2021-02-28</span></span>
-<span><span class="fu"><a href="../reference/time_shift.html">time_shift</a></span><span class="op">(</span><span class="fu"><a href="../reference/linear_time_helpers.html">date</a></span><span class="op">(</span><span class="st">"2021-01-31"</span><span class="op">)</span>, <span class="fu"><a href="../reference/duration_helpers.html">months</a></span><span class="op">(</span><span class="fl">1L</span><span class="op">)</span>, on_invalid <span class="op">=</span> <span class="st">"next"</span><span class="op">)</span></span>
+<span><span class="co">#&gt; [1] 2026-02-28</span></span>
+<span><span class="fu"><a href="../reference/time_shift.html">time_shift</a></span><span class="op">(</span><span class="fu"><a href="../reference/linear_time_helpers.html">date</a></span><span class="op">(</span><span class="st">"2026-01-31"</span><span class="op">)</span>, <span class="fu"><a href="../reference/duration_helpers.html">months</a></span><span class="op">(</span><span class="fl">1L</span><span class="op">)</span>, on_invalid <span class="op">=</span> <span class="st">"next"</span><span class="op">)</span></span>
 <span><span class="co">#&gt; &lt;mixtime[1]&gt;</span></span>
-<span><span class="co">#&gt; [1] 2021-03-01</span></span></code></pre></div>
+<span><span class="co">#&gt; [1] 2026-03-01</span></span></code></pre></div>
 <p>The last time point in February depends on the time point’s chronon.
-For discrete time it is the last chronon in the month (the second
-starting at 23:59:59 above). Continuous time has no last instant before
+For discrete time it is the last chronon in the month (the minute
+starting at 23:59 above). Continuous time has no last instant before
 March, so <code>"previous"</code> gives the end of February, which is
 the same instant as the start of March given by <code>"next"</code>.</p>
 <div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">xc</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/linear_time_helpers.html">datetime</a></span><span class="op">(</span><span class="st">"2021-01-31 09:30:00"</span>, discrete <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="va">xc</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/linear_time.html">linear_time</a></span><span class="op">(</span></span>
+<span>  <span class="st">"2026-01-31 09:30"</span>, chronon <span class="op">=</span> <span class="fu">minute</span><span class="op">(</span><span class="fl">1L</span><span class="op">)</span>, calendar <span class="op">=</span> <span class="va">cal_gregorian</span>,</span>
+<span>  discrete <span class="op">=</span> <span class="cn">FALSE</span></span>
+<span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/time_shift.html">time_shift</a></span><span class="op">(</span><span class="va">xc</span>, <span class="fu"><a href="../reference/duration_helpers.html">months</a></span><span class="op">(</span><span class="fl">1L</span><span class="op">)</span>, on_invalid <span class="op">=</span> <span class="st">"previous"</span><span class="op">)</span> <span class="op">==</span></span>
 <span>  <span class="fu"><a href="../reference/time_shift.html">time_shift</a></span><span class="op">(</span><span class="va">xc</span>, <span class="fu"><a href="../reference/duration_helpers.html">months</a></span><span class="op">(</span><span class="fl">1L</span><span class="op">)</span>, on_invalid <span class="op">=</span> <span class="st">"next"</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] TRUE</span></span></code></pre></div>
@@ -299,11 +303,11 @@ the same instant as the start of March given by <code>"next"</code>.</p>
 </h3>
 <p><code>"overflow"</code> lets the invalid component carry into the
 following month. 31 February is three days past the end of February
-2021, so it becomes 3 March, keeping the time of day.</p>
+2026, so it becomes 3 March, keeping the time of day.</p>
 <div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/time_shift.html">time_shift</a></span><span class="op">(</span><span class="va">x</span>, <span class="fu"><a href="../reference/duration_helpers.html">months</a></span><span class="op">(</span><span class="fl">1L</span><span class="op">)</span>, on_invalid <span class="op">=</span> <span class="st">"overflow"</span><span class="op">)</span></span>
 <span><span class="co">#&gt; &lt;mixtime[1]&gt;</span></span>
-<span><span class="co">#&gt; [1] 2021-03-03 09:30:00</span></span></code></pre></div>
+<span><span class="co">#&gt; [1] 2026-03-03 09:30</span></span></code></pre></div>
 </div>
 <div class="section level3">
 <h3 id="reject-and-error">Reject and error<a class="anchor" aria-label="anchor" href="#reject-and-error"></a>
@@ -335,20 +339,21 @@ The gap is treated like the end of February: <code>"clamp"</code> moves
 back by the size of the gap, <code>"previous"</code> and
 <code>"next"</code> give the times either side of it, and
 <code>"overflow"</code> moves forward by the size of the gap.</p>
+<p><img src="figures/invalid-dst.png" class="r-plt" alt="Timeline of 4 October 2026 in Melbourne from 00:00 AEST to 04:00 AEDT, with the hour from 02:00 skipped by daylight saving as a gap. From the invalid 02:30, clamp moves back to 01:30, overflow forward to 03:30, previous to 01:59 just before the gap, and next to 03:00 just after it. Error stops at the invalid time with no result." width="100%"></p>
 <div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">x</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/linear_time_helpers.html">datetime</a></span><span class="op">(</span><span class="st">"2025-10-04 02:30:00"</span>, tz <span class="op">=</span> <span class="st">"Australia/Melbourne"</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="va">x</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/linear_time.html">linear_time</a></span><span class="op">(</span><span class="st">"2026-10-03 02:30"</span>, chronon <span class="op">=</span> <span class="fu">minute</span><span class="op">(</span><span class="fl">1L</span>, tz <span class="op">=</span> <span class="st">"Australia/Melbourne"</span><span class="op">)</span>, calendar <span class="op">=</span> <span class="va">cal_gregorian</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/time_shift.html">time_shift</a></span><span class="op">(</span><span class="va">x</span>, <span class="fu"><a href="../reference/duration_helpers.html">days</a></span><span class="op">(</span><span class="fl">1L</span><span class="op">)</span>, on_invalid <span class="op">=</span> <span class="st">"clamp"</span><span class="op">)</span></span>
 <span><span class="co">#&gt; &lt;mixtime[1]&gt;</span></span>
-<span><span class="co">#&gt; [1] 2025-10-05 01:30:00 AEST</span></span>
+<span><span class="co">#&gt; [1] 2026-10-04 01:30 AEST</span></span>
 <span><span class="fu"><a href="../reference/time_shift.html">time_shift</a></span><span class="op">(</span><span class="va">x</span>, <span class="fu"><a href="../reference/duration_helpers.html">days</a></span><span class="op">(</span><span class="fl">1L</span><span class="op">)</span>, on_invalid <span class="op">=</span> <span class="st">"previous"</span><span class="op">)</span></span>
 <span><span class="co">#&gt; &lt;mixtime[1]&gt;</span></span>
-<span><span class="co">#&gt; [1] 2025-10-05 01:59:59 AEST</span></span>
+<span><span class="co">#&gt; [1] 2026-10-04 01:59 AEST</span></span>
 <span><span class="fu"><a href="../reference/time_shift.html">time_shift</a></span><span class="op">(</span><span class="va">x</span>, <span class="fu"><a href="../reference/duration_helpers.html">days</a></span><span class="op">(</span><span class="fl">1L</span><span class="op">)</span>, on_invalid <span class="op">=</span> <span class="st">"next"</span><span class="op">)</span></span>
 <span><span class="co">#&gt; &lt;mixtime[1]&gt;</span></span>
-<span><span class="co">#&gt; [1] 2025-10-05 03:00:00 AEDT</span></span>
+<span><span class="co">#&gt; [1] 2026-10-04 03:00 AEDT</span></span>
 <span><span class="fu"><a href="../reference/time_shift.html">time_shift</a></span><span class="op">(</span><span class="va">x</span>, <span class="fu"><a href="../reference/duration_helpers.html">days</a></span><span class="op">(</span><span class="fl">1L</span><span class="op">)</span>, on_invalid <span class="op">=</span> <span class="st">"overflow"</span><span class="op">)</span></span>
 <span><span class="co">#&gt; &lt;mixtime[1]&gt;</span></span>
-<span><span class="co">#&gt; [1] 2025-10-05 03:30:00 AEDT</span></span></code></pre></div>
+<span><span class="co">#&gt; [1] 2026-10-04 03:30 AEDT</span></span></code></pre></div>
 </div>
 </div>
 <div class="section level2">
@@ -362,22 +367,22 @@ doesn’t affect the rest of the sequence.</p>
 <code><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq()</a></code> warns when it clamps without a strategy being
 chosen.</p>
 <div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fu"><a href="../reference/linear_time_helpers.html">date</a></span><span class="op">(</span><span class="st">"2021-01-31"</span><span class="op">)</span>, by <span class="op">=</span> <span class="st">"1 month"</span>, length.out <span class="op">=</span> <span class="fl">4</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fu"><a href="../reference/linear_time_helpers.html">date</a></span><span class="op">(</span><span class="st">"2026-01-31"</span><span class="op">)</span>, by <span class="op">=</span> <span class="st">"1 month"</span>, length.out <span class="op">=</span> <span class="fl">4</span><span class="op">)</span></span>
 <span><span class="co">#&gt; Warning: Some time points in the sequence fall past the end of a shorter month.</span></span>
 <span><span class="co">#&gt; <span style="color: #BBBB00;">!</span> Clamping them to the last valid time point in that month, `on_invalid =</span></span>
 <span><span class="co">#&gt;   "clamp"` (the default).</span></span>
 <span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> Specify `on_invalid`, or set the `mixtime.on_invalid` option, to suppress</span></span>
 <span><span class="co">#&gt;   this warning.</span></span>
 <span><span class="co">#&gt; &lt;mixtime[4]&gt;</span></span>
-<span><span class="co">#&gt; [1] 2021-01-31 2021-02-28 2021-03-31 2021-04-30</span></span></code></pre></div>
+<span><span class="co">#&gt; [1] 2026-01-31 2026-02-28 2026-03-31 2026-04-30</span></span></code></pre></div>
 <p>Choosing a strategy explicitly silences the warning.</p>
 <div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fu"><a href="../reference/linear_time_helpers.html">date</a></span><span class="op">(</span><span class="st">"2021-01-31"</span><span class="op">)</span>, by <span class="op">=</span> <span class="st">"1 month"</span>, length.out <span class="op">=</span> <span class="fl">4</span>, on_invalid <span class="op">=</span> <span class="st">"clamp"</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fu"><a href="../reference/linear_time_helpers.html">date</a></span><span class="op">(</span><span class="st">"2026-01-31"</span><span class="op">)</span>, by <span class="op">=</span> <span class="st">"1 month"</span>, length.out <span class="op">=</span> <span class="fl">4</span>, on_invalid <span class="op">=</span> <span class="st">"clamp"</span><span class="op">)</span></span>
 <span><span class="co">#&gt; &lt;mixtime[4]&gt;</span></span>
-<span><span class="co">#&gt; [1] 2021-01-31 2021-02-28 2021-03-31 2021-04-30</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fu"><a href="../reference/linear_time_helpers.html">date</a></span><span class="op">(</span><span class="st">"2021-01-31"</span><span class="op">)</span>, by <span class="op">=</span> <span class="st">"1 month"</span>, length.out <span class="op">=</span> <span class="fl">4</span>, on_invalid <span class="op">=</span> <span class="st">"next"</span><span class="op">)</span></span>
+<span><span class="co">#&gt; [1] 2026-01-31 2026-02-28 2026-03-31 2026-04-30</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fu"><a href="../reference/linear_time_helpers.html">date</a></span><span class="op">(</span><span class="st">"2026-01-31"</span><span class="op">)</span>, by <span class="op">=</span> <span class="st">"1 month"</span>, length.out <span class="op">=</span> <span class="fl">4</span>, on_invalid <span class="op">=</span> <span class="st">"next"</span><span class="op">)</span></span>
 <span><span class="co">#&gt; &lt;mixtime[4]&gt;</span></span>
-<span><span class="co">#&gt; [1] 2021-01-31 2021-03-01 2021-03-31 2021-05-01</span></span></code></pre></div>
+<span><span class="co">#&gt; [1] 2026-01-31 2026-03-01 2026-03-31 2026-05-01</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="choosing-a-default">Choosing a default<a class="anchor" aria-label="anchor" href="#choosing-a-default"></a>
@@ -389,23 +394,23 @@ default is set by the <code>mixtime.on_invalid</code> option, which is
 <code><a href="../reference/time_shift.html">time_shift()</a></code> and <code><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq()</a></code>, and setting it
 silences the warning from <code><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq()</a></code>.</p>
 <div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/linear_time_helpers.html">date</a></span><span class="op">(</span><span class="st">"2021-01-31"</span><span class="op">)</span> <span class="op">+</span> <span class="fu"><a href="../reference/duration_helpers.html">months</a></span><span class="op">(</span><span class="fl">1L</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/linear_time_helpers.html">date</a></span><span class="op">(</span><span class="st">"2026-01-31"</span><span class="op">)</span> <span class="op">+</span> <span class="fu"><a href="../reference/duration_helpers.html">months</a></span><span class="op">(</span><span class="fl">1L</span><span class="op">)</span></span>
 <span><span class="co">#&gt; &lt;mixtime[1]&gt;</span></span>
-<span><span class="co">#&gt; [1] 2021-02-28</span></span>
+<span><span class="co">#&gt; [1] 2026-02-28</span></span>
 <span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/options.html" class="external-link">options</a></span><span class="op">(</span>mixtime.on_invalid <span class="op">=</span> <span class="st">"next"</span><span class="op">)</span></span>
-<span><span class="fu"><a href="../reference/linear_time_helpers.html">date</a></span><span class="op">(</span><span class="st">"2021-01-31"</span><span class="op">)</span> <span class="op">+</span> <span class="fu"><a href="../reference/duration_helpers.html">months</a></span><span class="op">(</span><span class="fl">1L</span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/linear_time_helpers.html">date</a></span><span class="op">(</span><span class="st">"2026-01-31"</span><span class="op">)</span> <span class="op">+</span> <span class="fu"><a href="../reference/duration_helpers.html">months</a></span><span class="op">(</span><span class="fl">1L</span><span class="op">)</span></span>
 <span><span class="co">#&gt; &lt;mixtime[1]&gt;</span></span>
-<span><span class="co">#&gt; [1] 2021-03-01</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fu"><a href="../reference/linear_time_helpers.html">date</a></span><span class="op">(</span><span class="st">"2021-01-31"</span><span class="op">)</span>, by <span class="op">=</span> <span class="st">"1 month"</span>, length.out <span class="op">=</span> <span class="fl">4</span><span class="op">)</span></span>
+<span><span class="co">#&gt; [1] 2026-03-01</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fu"><a href="../reference/linear_time_helpers.html">date</a></span><span class="op">(</span><span class="st">"2026-01-31"</span><span class="op">)</span>, by <span class="op">=</span> <span class="st">"1 month"</span>, length.out <span class="op">=</span> <span class="fl">4</span><span class="op">)</span></span>
 <span><span class="co">#&gt; &lt;mixtime[4]&gt;</span></span>
-<span><span class="co">#&gt; [1] 2021-01-31 2021-03-01 2021-03-31 2021-05-01</span></span></code></pre></div>
+<span><span class="co">#&gt; [1] 2026-01-31 2026-03-01 2026-03-31 2026-05-01</span></span></code></pre></div>
 <p>Setting the option to <code>"error"</code> makes any invalid time
 point stop the analysis, which can be useful for checking that no time
 points are being silently resolved.</p>
 <div class="sourceCode" id="cb20"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/options.html" class="external-link">options</a></span><span class="op">(</span>mixtime.on_invalid <span class="op">=</span> <span class="st">"error"</span><span class="op">)</span></span>
-<span><span class="fu"><a href="../reference/linear_time_helpers.html">date</a></span><span class="op">(</span><span class="st">"2021-01-31"</span><span class="op">)</span> <span class="op">+</span> <span class="fu"><a href="../reference/duration_helpers.html">months</a></span><span class="op">(</span><span class="fl">1L</span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/linear_time_helpers.html">date</a></span><span class="op">(</span><span class="st">"2026-01-31"</span><span class="op">)</span> <span class="op">+</span> <span class="fu"><a href="../reference/duration_helpers.html">months</a></span><span class="op">(</span><span class="fl">1L</span><span class="op">)</span></span>
 <span><span class="co">#&gt; <span style="color: #BBBB00; font-weight: bold;">Error</span><span style="font-weight: bold;">:</span></span></span>
 <span><span class="co">#&gt; <span style="color: #BBBB00;">!</span> 1 time point did not exist in the target granule, at position 1.</span></span>
 <span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> Set `on_invalid` to <span style="color: #0000BB;">"clamp"</span>, <span style="color: #0000BB;">"previous"</span>, <span style="color: #0000BB;">"next"</span>, or <span style="color: #0000BB;">"overflow"</span> to resolve</span></span>
@@ -488,18 +493,18 @@ Adding one month twice clamps in February, and the lost days aren’t
 recovered in March, whereas adding two months at once never passes
 through February.</p>
 <div class="sourceCode" id="cb25"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/linear_time_helpers.html">date</a></span><span class="op">(</span><span class="st">"2021-01-31"</span><span class="op">)</span> <span class="op">+</span> <span class="fu"><a href="../reference/duration_helpers.html">months</a></span><span class="op">(</span><span class="fl">1L</span><span class="op">)</span> <span class="op">+</span> <span class="fu"><a href="../reference/duration_helpers.html">months</a></span><span class="op">(</span><span class="fl">1L</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/linear_time_helpers.html">date</a></span><span class="op">(</span><span class="st">"2026-01-31"</span><span class="op">)</span> <span class="op">+</span> <span class="fu"><a href="../reference/duration_helpers.html">months</a></span><span class="op">(</span><span class="fl">1L</span><span class="op">)</span> <span class="op">+</span> <span class="fu"><a href="../reference/duration_helpers.html">months</a></span><span class="op">(</span><span class="fl">1L</span><span class="op">)</span></span>
 <span><span class="co">#&gt; &lt;mixtime[1]&gt;</span></span>
-<span><span class="co">#&gt; [1] 2021-03-28</span></span>
-<span><span class="fu"><a href="../reference/linear_time_helpers.html">date</a></span><span class="op">(</span><span class="st">"2021-01-31"</span><span class="op">)</span> <span class="op">+</span> <span class="fu"><a href="../reference/duration_helpers.html">months</a></span><span class="op">(</span><span class="fl">2L</span><span class="op">)</span></span>
+<span><span class="co">#&gt; [1] 2026-03-28</span></span>
+<span><span class="fu"><a href="../reference/linear_time_helpers.html">date</a></span><span class="op">(</span><span class="st">"2026-01-31"</span><span class="op">)</span> <span class="op">+</span> <span class="fu"><a href="../reference/duration_helpers.html">months</a></span><span class="op">(</span><span class="fl">2L</span><span class="op">)</span></span>
 <span><span class="co">#&gt; &lt;mixtime[1]&gt;</span></span>
-<span><span class="co">#&gt; [1] 2021-03-31</span></span></code></pre></div>
+<span><span class="co">#&gt; [1] 2026-03-31</span></span></code></pre></div>
 <p>Nor is it reversible. Adding and subtracting one month doesn’t return
 to the starting date.</p>
 <div class="sourceCode" id="cb26"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/linear_time_helpers.html">date</a></span><span class="op">(</span><span class="st">"2021-01-31"</span><span class="op">)</span> <span class="op">+</span> <span class="fu"><a href="../reference/duration_helpers.html">months</a></span><span class="op">(</span><span class="fl">1L</span><span class="op">)</span> <span class="op">-</span> <span class="fu"><a href="../reference/duration_helpers.html">months</a></span><span class="op">(</span><span class="fl">1L</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/linear_time_helpers.html">date</a></span><span class="op">(</span><span class="st">"2026-01-31"</span><span class="op">)</span> <span class="op">+</span> <span class="fu"><a href="../reference/duration_helpers.html">months</a></span><span class="op">(</span><span class="fl">1L</span><span class="op">)</span> <span class="op">-</span> <span class="fu"><a href="../reference/duration_helpers.html">months</a></span><span class="op">(</span><span class="fl">1L</span><span class="op">)</span></span>
 <span><span class="co">#&gt; &lt;mixtime[1]&gt;</span></span>
-<span><span class="co">#&gt; [1] 2021-01-28</span></span></code></pre></div>
+<span><span class="co">#&gt; [1] 2026-01-28</span></span></code></pre></div>
 <p>Only <code>"previous"</code> and <code>"next"</code> preserve the
 order of the time points being shifted, although distinct time points
 may become equal. Clamping keeps the time of day, so a later day with an
@@ -507,17 +512,17 @@ earlier time can end up before an earlier day with a later time.
 Overflowing carries further past the end of the month for later days, so
 31 January can overtake 1 February.</p>
 <div class="sourceCode" id="cb27"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">y</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/linear_time_helpers.html">datetime</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"2021-01-29 23:00:00"</span>, <span class="st">"2021-01-31 08:00:00"</span><span class="op">)</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="va">y</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/linear_time_helpers.html">datetime</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"2026-01-29 23:00:00"</span>, <span class="st">"2026-01-31 08:00:00"</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/time_shift.html">time_shift</a></span><span class="op">(</span><span class="va">y</span>, <span class="fu"><a href="../reference/duration_helpers.html">months</a></span><span class="op">(</span><span class="fl">1L</span><span class="op">)</span>, on_invalid <span class="op">=</span> <span class="st">"clamp"</span><span class="op">)</span></span>
 <span><span class="co">#&gt; &lt;mixtime[2]&gt;</span></span>
-<span><span class="co">#&gt; [1] 2021-02-28 23:00:00 2021-02-28 08:00:00</span></span>
+<span><span class="co">#&gt; [1] 2026-02-28 23:00:00 2026-02-28 08:00:00</span></span>
 <span><span class="fu"><a href="../reference/time_shift.html">time_shift</a></span><span class="op">(</span><span class="va">y</span>, <span class="fu"><a href="../reference/duration_helpers.html">months</a></span><span class="op">(</span><span class="fl">1L</span><span class="op">)</span>, on_invalid <span class="op">=</span> <span class="st">"previous"</span><span class="op">)</span></span>
 <span><span class="co">#&gt; &lt;mixtime[2]&gt;</span></span>
-<span><span class="co">#&gt; [1] 2021-02-28 23:59:59 2021-02-28 23:59:59</span></span>
+<span><span class="co">#&gt; [1] 2026-02-28 23:59:59 2026-02-28 23:59:59</span></span>
 <span></span>
-<span><span class="fu"><a href="../reference/time_shift.html">time_shift</a></span><span class="op">(</span><span class="fu"><a href="../reference/linear_time_helpers.html">date</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"2021-01-31"</span>, <span class="st">"2021-02-01"</span><span class="op">)</span><span class="op">)</span>, <span class="fu"><a href="../reference/duration_helpers.html">months</a></span><span class="op">(</span><span class="fl">1L</span><span class="op">)</span>, on_invalid <span class="op">=</span> <span class="st">"overflow"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/time_shift.html">time_shift</a></span><span class="op">(</span><span class="fu"><a href="../reference/linear_time_helpers.html">date</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"2026-01-31"</span>, <span class="st">"2026-02-01"</span><span class="op">)</span><span class="op">)</span>, <span class="fu"><a href="../reference/duration_helpers.html">months</a></span><span class="op">(</span><span class="fl">1L</span><span class="op">)</span>, on_invalid <span class="op">=</span> <span class="st">"overflow"</span><span class="op">)</span></span>
 <span><span class="co">#&gt; &lt;mixtime[2]&gt;</span></span>
-<span><span class="co">#&gt; [1] 2021-03-03 2021-03-01</span></span></code></pre></div>
+<span><span class="co">#&gt; [1] 2026-03-03 2026-03-01</span></span></code></pre></div>
 <p>When the order of time points matters, such as when shifting the
 index of a time series, <code>"previous"</code> or <code>"next"</code>
 are safer choices than the default.</p>
