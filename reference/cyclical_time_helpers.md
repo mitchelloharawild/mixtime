@@ -96,10 +96,10 @@ for creating cyclical time helper functions
 
 month_of_year(Sys.Date())
 #> <mixtime[1]>
-#> [1] Nov
+#> [1] Dec
 day_of_year(Sys.Date())
 #> <mixtime[1]>
-#> [1] D334
+#> [1] D341
 day_of_week(Sys.Date())
 #> <mixtime[1]>
 #> [1] Mon
