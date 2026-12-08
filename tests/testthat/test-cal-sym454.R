@@ -77,6 +77,19 @@ test_that("Divmod of the Symmetric454 calendar: cal_sym454", {
   )
 })
 
+test_that("day-to-year divmod sums variable month lengths in the remainder", {
+  x <- 0:1500
+  result <- with(cal_sym454, chronon_divmod(day(1L), year(1L), x))
+  same_year <- result$div[-1L] == result$div[-length(x)]
+  year_length <- with(
+    cal_sym454,
+    chronon_cardinality(day(1L), year(1L), at = result$div)
+  )
+
+  expect_true(all(diff(result$mod)[same_year] == 1L))
+  expect_true(all(result$mod >= 0 & result$mod < year_length))
+})
+
 test_that("Divmod of the Symmetric454 calendar (month -> week) agrees with cardinality, including leap-year December", {
   # month -> week is the forward direction of the tests above. Its result
   # (the week-index a month starts on) must equal the cumulative sum of
