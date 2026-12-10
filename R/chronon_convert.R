@@ -32,9 +32,18 @@
 chronon_convert <- S7::new_generic("chronon_convert", "x")
 
 chronon_convert_impl <- function(x, from, to, discrete) {
+  x <- as.double(vec_data(x))
+
+  # Identity conversions (e.g. a yearmonth at its native month chronon) need
+  # neither property inheritance nor a context check: `to` inheriting from an
+  # identical `from` leaves it unchanged, and identical contexts are compatible.
+  if (granule_identical(from, to)) {
+    x <- if (discrete) floor_ulp(x) else x
+    return(if (discrete) as.integer(x) else x)
+  }
+
   # Inherit granule properties from `from` if not given in `to` granule
   to <- granule_inherit_props(to, from)
-  x <- as.double(vec_data(x))
   chronon_check_context(from, to)
 
   if (granule_identical(from, to)) {
