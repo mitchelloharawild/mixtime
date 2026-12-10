@@ -42,16 +42,16 @@ S7::method(time_chronon, class_mixtime) <- function(x) {
 }
 
 S7::method(time_chronon, mt_time) <- function(x) {
-  duration(rep(1L, length(x)), attr(x, "chronon"))
+  new_duration(rep(1L, length(x)), attr(x, "chronon"))
 }
 
 S7::method(time_chronon, class_any) <- function(x) {
-  duration(rep(1L, length(x)), mt_unit(1L))
+  new_duration(rep(1L, length(x)), mt_unit(1L))
 }
 
 S7::method(time_chronon, S7::new_S3_class("Date")) <- function(x) {
   # Date is a naive chronon of days, spanning the observed interval
-  duration(
+  new_duration(
     rep(1L, length(x)),
     chronon = chronon_from_interval(
       as.numeric(x),
@@ -75,7 +75,7 @@ S7::method(time_chronon, S7::new_S3_class("POSIXt")) <- function(x) {
   # observations at local midnight are whole days across DST transitions.
   x <- as.numeric(x)
   local <- x + get_tz_offset(x, tz)
-  duration(
+  new_duration(
     rep(1L, length(x)),
     chronon = chronon_from_interval(
       local,
@@ -124,26 +124,26 @@ chronon_from_interval <- function(x, units, sizes, ..., fallback = units[[length
 
 # {tsibble} time classes
 S7::method(time_chronon, S7::new_S3_class("yearquarter")) <- function(x) {
-  duration(rep(1L, length(x)), chronon = cal_gregorian$quarter(1L))
+  new_duration(rep(1L, length(x)), chronon = cal_gregorian$quarter(1L))
 }
 S7::method(time_chronon, S7::new_S3_class("yearmonth")) <- function(x) {
-  duration(rep(1L, length(x)), chronon = cal_gregorian$month(1L))
+  new_duration(rep(1L, length(x)), chronon = cal_gregorian$month(1L))
 }
 S7::method(time_chronon, S7::new_S3_class("yearweek")) <- function(x) {
-  duration(rep(1L, length(x)), chronon = cal_isoweek$week(1L))
+  new_duration(rep(1L, length(x)), chronon = cal_isoweek$week(1L))
 }
 
 # {zoo} time classes
 S7::method(time_chronon, S7::new_S3_class("yearqtr")) <- function(x) {
-  duration(rep(1L, length(x)), chronon = cal_gregorian$quarter(1L))
+  new_duration(rep(1L, length(x)), chronon = cal_gregorian$quarter(1L))
 }
 S7::method(time_chronon, S7::new_S3_class("yearmon")) <- function(x) {
-  duration(rep(1L, length(x)), chronon = cal_gregorian$month(1L))
+  new_duration(rep(1L, length(x)), chronon = cal_gregorian$month(1L))
 }
 
 # {hms} time class
 S7::method(time_chronon, S7::new_S3_class("hms")) <- function(x) {
-  duration(rep(1L, length(x)), chronon = cal_gregorian$second(1L))
+  new_duration(rep(1L, length(x)), chronon = cal_gregorian$second(1L))
 }
 
 # {lubridate::Period} time class
@@ -162,5 +162,5 @@ S7::method(time_chronon, new_S4_class("Period", package = "lubridate")) <- funct
     minute = cal_gregorian$minute(1L),
     second = cal_gregorian$second(1L)
   )
-  duration(rep(1L, length(x)), chronon = chronon)
+  new_duration(rep(1L, length(x)), chronon = chronon)
 }
