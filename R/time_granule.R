@@ -1,13 +1,24 @@
 #' @importFrom S7 props props<-
 granule_inherit_props <- function(x, parent) {
-  if (is.null(x@calendar)) {
+  # This runs several times per conversion, so it reads properties from their
+  # attributes (skipping S7's getters) and only sets the properties it changes.
+  if (is.null(attr(x, "calendar", exact = TRUE))) {
     x@calendar <- parent@calendar
   }
-  naive_props <- is.naive(props <- props(x))
-  parent_props <- props(parent)
-  inherit_props <- intersect(names(props)[naive_props], names(parent_props))
-  props[inherit_props] <- parent_props[inherit_props]
-  props(x) <- props
+
+  # Naive properties (e.g. an unset `tz`) are stored as `mt_naive` attributes.
+  attrs <- attributes(x)
+  naive_props <- names(attrs)[is.naive(attrs)]
+  if (length(naive_props) == 0L) {
+    return(x)
+  }
+  naive_props <- intersect(naive_props, S7::prop_names(parent))
+  parent_props <- lapply(naive_props, function(prop) S7::prop(parent, prop))
+  names(parent_props) <- naive_props
+  changed <- !mapply(identical, attrs[naive_props], parent_props)
+  if (any(changed)) {
+    props(x) <- parent_props[changed]
+  }
   x
 }
 
