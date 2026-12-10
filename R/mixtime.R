@@ -64,6 +64,10 @@ new_mixtime <- function(x = mt_linear()) {
 #' )
 #' @export
 mixtime <- function(data, chronon = time_chronon(data), cycle = time_cycle(data), discrete = TRUE) {
+  # The default chronon is derived from `data`, so it already has the data's
+  # properties and doesn't need to inherit them from chronon_glb(data).
+  chronon_from_data <- missing(chronon)
+
   # Handle duration-based chronon and cycle inputs
   if (is_mixtime(chronon)) {
     if (length(chronon@x) > 1L) {
@@ -105,7 +109,9 @@ mixtime <- function(data, chronon = time_chronon(data), cycle = time_cycle(data)
   }
   
   # Add default granule properties if not given in chronon or cycle
-  chronon <- granule_inherit_props(chronon, chronon_glb(data))
+  if (!chronon_from_data) {
+    chronon <- granule_inherit_props(chronon, chronon_glb(data))
+  }
   if (!is.null(cycle)) {
     cycle <- granule_inherit_props(cycle, chronon)
   }
