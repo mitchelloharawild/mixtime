@@ -4,6 +4,8 @@
 
 ## mixtime 0.5.2
 
+CRAN release: 2026-12-07
+
 ### Bug fixes
 
 - mixtime now requires S7 (\>= 1.0.0). A mixtime binary built with S7

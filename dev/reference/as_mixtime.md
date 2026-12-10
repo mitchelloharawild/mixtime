@@ -44,8 +44,8 @@ for testing if an object is a `mixtime`.
 ``` r
 as_mixtime(Sys.Date())
 #> <mixtime[1]>
-#> [1] 2026-12-07
+#> [1] 2026-12-10
 as_mixtime(Sys.time())
 #> <mixtime[1]>
-#> [1] 2026-12-07 07:44:21
+#> [1] 2026-12-10 22:20:30
 ```
