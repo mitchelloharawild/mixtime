@@ -25,7 +25,8 @@ S7::method(time_cycle, S7::class_any) <- function(x) {
 }
 
 S7::method(time_cycle, class_mixtime) <- function(x) {
-  x@x <- lapply(x@x, function(x) time_cycle(x)@x[[1L]])
+  # Each part keeps its length, so the vecvec layout stays valid unchecked.
+  S7::prop(x, "x", check = FALSE) <- lapply(x@x, function(x) time_cycle(x)@x[[1L]])
   x
 }
 

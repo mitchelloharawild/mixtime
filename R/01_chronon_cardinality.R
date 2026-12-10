@@ -183,7 +183,7 @@ method(chronon_cardinality, list(mt_unit, mt_unit)) <- function(x, y, at = NULL,
 
     result <- chronon_cardinality(path[[i]], result, at, ...)
     # Class the result with the next class in the path
-    result <- S7::set_props(path[[i]], n = result)
+    result <- S7::set_props(path[[i]], n = result, .check = FALSE)
   }
 
   result@n

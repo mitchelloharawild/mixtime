@@ -372,8 +372,8 @@ chronon_fixed_reachable <- function(chronon, granule) {
 # repeating the reachability check.
 chronon_nests_in_fixed_ratio <- function(chronon, granule) {
   ratio <- chronon_cardinality_fixed(
-    S7::set_props(chronon, n = 1L),
-    S7::set_props(granule, n = 1L)
+    S7::set_props(chronon, n = 1L, .check = FALSE),
+    S7::set_props(granule, n = 1L, .check = FALSE)
   )
   (ratio * granule@n) %% chronon@n == 0L
 }

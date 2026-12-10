@@ -37,7 +37,8 @@
 time_chronon <- S7::new_generic("time_chronon", "x")
 
 S7::method(time_chronon, class_mixtime) <- function(x) {
-  x@x <- lapply(x@x, function(x) time_chronon(x)@x[[1L]])
+  # Each part keeps its length, so the vecvec layout stays valid unchecked.
+  S7::prop(x, "x", check = FALSE) <- lapply(x@x, function(x) time_chronon(x)@x[[1L]])
   x
 }
 
