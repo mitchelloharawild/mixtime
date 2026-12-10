@@ -225,12 +225,38 @@ cyclical_cardinality_max <- function(chronon, cycle) {
   if (chronon_cardinality_is_fixed(chronon, cycle)) {
     return(tryCatch(chronon_cardinality(chronon, cycle), error = function(e) NULL))
   }
+
+  # The maximum is a constant for each pair of granules, but finding it means
+  # evaluating thousands of cycles, so it is cached. The key includes the
+  # number of registered cardinality methods, so newly registered methods are
+  # picked up.
+  key <- rlang::hash(list(
+    granule_key(chronon), granule_key(cycle),
+    method_count(chronon_cardinality), method_count(chronon_cardinality_fixed)
+  ))
+  if (!is.null(card <- .cyclical_cardinality_max_cache[[key]])) {
+    return(if (is.na(card)) NULL else card)
+  }
+
   # 4800 consecutive cycles span every Gregorian leap pattern (400 years) even
   # for monthly cycles.
-  tryCatch(
+  card <- tryCatch(
     max(chronon_cardinality(chronon, cycle, at = seq.int(-2400L, 2399L))),
     error = function(e) NULL
   )
+  .cyclical_cardinality_max_cache[[key]] <- card %||% NA
+  card
+}
+
+.cyclical_cardinality_max_cache <- new.env(parent = emptyenv())
+
+# Identify a granule by its class and size-affecting properties (everything
+# but its calendar, as in granule_identical()), for use as a cache key.
+granule_key <- function(x) {
+  attrs <- attributes(x)
+  attrs <- attrs[setdiff(names(attrs), c("class", "_S7_version", "_S7_class", "calendar"))]
+  attrs$n <- as.double(attrs$n)
+  list(class(x)[[1L]], attrs[order(names(attrs))])
 }
 
 # #' @importFrom vctrs vec_arith
