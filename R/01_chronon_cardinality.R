@@ -65,7 +65,7 @@ chronon_cardinality <- S7::new_generic(
   function(x, y = chronon_glb(at), at = NULL, ...) {
     # Convert time points to the `y` chronon containing them
     if (is.object(at) && (inherits(at, c("Date", "POSIXt")) ||
-        S7_inherits(at, mt_linear) || S7_inherits(at, class_mixtime))) {
+        inherits(at, "mixtime::mt_linear") || inherits(at, "mixtime::mixtime"))) {
       at <- chronon_convert(at, y, discrete = TRUE, allow_indeterminate = FALSE)
     }
     S7::S7_dispatch()

@@ -148,7 +148,7 @@ method(chronon_convert, S7::class_any) <- function(
 ) {
   from <- chronon_glb(x)
   if (!allow_indeterminate) check_convert_determinate(x, from, to)
-  chronon_convert_impl(as.numeric(if (S7_inherits(x, mt_time)) vec_data(x) else x), from, to, discrete)
+  chronon_convert_impl(as.numeric(if (inherits(x, "mixtime::mt_time")) vec_data(x) else x), from, to, discrete)
 }
 
 # A discrete time spans its whole chronon, so converting it to a chronon it
@@ -156,7 +156,7 @@ method(chronon_convert, S7::class_any) <- function(
 # a month). Checked once from the chronons rather than element-wise; times from
 # other classes (Date, POSIXct, ...) are discrete.
 check_convert_determinate <- function(x, from, to) {
-  discrete <- !S7_inherits(x, mt_time) || is.integer(vec_data(x))
+  discrete <- !inherits(x, "mixtime::mt_time") || is.integer(vec_data(x))
   if (chronon_is_determinate_at(from, to, discrete)) {
     return(invisible())
   }

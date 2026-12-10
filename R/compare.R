@@ -47,8 +47,8 @@ NULL
 # `interval_relation()`. A discrete value spans a whole common-chronon unit
 # ([v, v+1)); a continuous value is a zero-width instant ([v, v)).
 linear_compare <- function(op, e1, e2) {
-  x_time <- S7_inherits(e1, mt_linear)
-  y_time <- S7_inherits(e2, mt_linear)
+  x_time <- inherits(e1, "mixtime::mt_linear")
+  y_time <- inherits(e2, "mixtime::mt_linear")
   if (!x_time) e1 <- vec_cast(e1, e2)
   if (!y_time) e2 <- vec_cast(e2, e1)
 
@@ -267,8 +267,8 @@ method(`>=`, list(class_any, mt_linear)) <- function(e1, e2) linear_compare(">="
 NULL
 
 duration_compare <- function(op, e1, e2) {
-  if (!S7_inherits(e1, mt_duration)) e1 <- vec_cast(e1, e2)
-  if (!S7_inherits(e2, mt_duration)) e2 <- vec_cast(e2, e1)
+  if (!inherits(e1, "mixtime::mt_duration")) e1 <- vec_cast(e1, e2)
+  if (!inherits(e2, "mixtime::mt_duration")) e2 <- vec_cast(e2, e1)
 
   x_chronon <- e1@chronon
   y_chronon <- e2@chronon
@@ -372,8 +372,8 @@ method(`>=`, list(class_any, mt_duration)) <- function(e1, e2) duration_compare(
 NULL
 
 free_compare <- function(op, e1, e2) {
-  if (!S7_inherits(e1, mt_cyclical_free)) e1 <- vec_cast(e1, e2)
-  if (!S7_inherits(e2, mt_cyclical_free)) e2 <- vec_cast(e2, e1)
+  if (!inherits(e1, "mixtime::mt_cyclical_free")) e1 <- vec_cast(e1, e2)
+  if (!inherits(e2, "mixtime::mt_cyclical_free")) e2 <- vec_cast(e2, e1)
 
   # A cycle is a modulus, not a unit, so differing cycles have no common cycle
   cycle <- cycle_common(e1@cycle, e2@cycle)
@@ -406,10 +406,10 @@ free_compare <- function(op, e1, e2) {
 
 # Reduce the located side via cyclical_position(); compare both as magnitudes.
 free_cyclical_compare <- function(op, e1, e2) {
-  e1_free <- S7_inherits(e1, mt_cyclical_free)
-  e2_free <- S7_inherits(e2, mt_cyclical_free)
-  if (!e1_free && !S7_inherits(e1, mt_cyclical)) e1 <- vec_cast(e1, e2)
-  if (!e2_free && !S7_inherits(e2, mt_cyclical)) e2 <- vec_cast(e2, e1)
+  e1_free <- inherits(e1, "mixtime::mt_cyclical_free")
+  e2_free <- inherits(e2, "mixtime::mt_cyclical_free")
+  if (!e1_free && !inherits(e1, "mixtime::mt_cyclical")) e1 <- vec_cast(e1, e2)
+  if (!e2_free && !inherits(e2, "mixtime::mt_cyclical")) e2 <- vec_cast(e2, e1)
 
   cycle <- cycle_common(attr(e1, "cycle"), attr(e2, "cycle"))
   if (is.null(cycle)) {
@@ -542,8 +542,8 @@ cyclical_position <- function(x, chronon, cycle) {
 # As `linear_compare()`, but positions are first reduced to their place
 # within the shared cycle before forming half-open interval endpoints.
 cyclical_compare <- function(op, e1, e2) {
-  x_time <- S7_inherits(e1, mt_cyclical)
-  y_time <- S7_inherits(e2, mt_cyclical)
+  x_time <- inherits(e1, "mixtime::mt_cyclical")
+  y_time <- inherits(e2, "mixtime::mt_cyclical")
   if (!x_time) e1 <- vec_cast(e1, e2)
   if (!y_time) e2 <- vec_cast(e2, e1)
 

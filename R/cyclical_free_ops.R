@@ -146,17 +146,17 @@ article <- function(word) if (grepl("^([aeiou]|hour)", word)) "an" else "a"
 
 # Describe the other operand of a failed operation.
 operand_noun <- function(x) {
-  if (S7_inherits(x, mt_cyclical_free)) {
+  if (inherits(x, "mixtime::mt_cyclical_free")) {
     return(free_noun(x))
   }
-  if (S7_inherits(x, mt_cyclical)) {
+  if (inherits(x, "mixtime::mt_cyclical")) {
     kind <- paste(free_unit(x@chronon), "of", free_unit(x@cycle))
     return(paste("a located", kind))
   }
-  if (S7_inherits(x, mt_duration)) {
+  if (inherits(x, "mixtime::mt_duration")) {
     return("a duration")
   }
-  if (S7_inherits(x, mt_time)) {
+  if (inherits(x, "mixtime::mt_time")) {
     return(paste("a", free_unit(x@chronon), "time point"))
   }
   if (is.numeric(x)) {
@@ -167,8 +167,8 @@ operand_noun <- function(x) {
 
 # The time between a free value and a time point at a known place in time.
 abort_free_located_difference <- function(e1, e2) {
-  free <- if (S7_inherits(e1, mt_cyclical_free)) e1 else e2
-  other <- if (S7_inherits(e1, mt_cyclical_free)) e2 else e1
+  free <- if (inherits(e1, "mixtime::mt_cyclical_free")) e1 else e2
+  other <- if (inherits(e1, "mixtime::mt_cyclical_free")) e2 else e1
   abort_free_cyclical_op(
     free,
     what = paste("Can't subtract", operand_noun(e2), "from", operand_noun(e1)),
@@ -401,7 +401,7 @@ method(`-`, list(S7::class_numeric, mt_cyclical_free)) <- function(e1, e2) {
 # --- unsupported operations ---------------------------------------------------
 
 abort_free_operand <- function(op, e1, e2) {
-  x <- if (S7_inherits(e1, mt_cyclical_free)) e1 else e2
+  x <- if (inherits(e1, "mixtime::mt_cyclical_free")) e1 else e2
   verb <- switch(op, "+" = "add", "-" = "subtract", "*" = "multiply", "/" = "divide")
   what <- switch(
     op,
@@ -521,7 +521,7 @@ S7::method(mean, mt_cyclical_free) <- function(x, ...) {
   arg <- list(length.out = length.out)
 
   if (!missing_from && !missing_to) {
-    if (!S7_inherits(to, mt_cyclical_free) || !S7_inherits(from, mt_cyclical_free) ||
+    if (!inherits(to, "mixtime::mt_cyclical_free") || !inherits(from, "mixtime::mt_cyclical_free") ||
         is.null(cycle_common(from@cycle, to@cycle)) ||
         !granule_identical(from@chronon, to@chronon)) {
       abort_free_cyclical_op(
@@ -549,8 +549,8 @@ S7::method(mean, mt_cyclical_free) <- function(x, ...) {
     }
     if (is_mixtime(by)) by <- vecvec::unvecvec(by)
     if (is.character(by)) by <- parse_time_unit(by)
-    if (S7_inherits(by, mt_unit)) by <- vecvec::unvecvec(duration(1L, by))
-    arg$by <- if (S7_inherits(by, mt_duration)) {
+    if (inherits(by, "mixtime::mt_unit")) by <- vecvec::unvecvec(duration(1L, by))
+    arg$by <- if (inherits(by, "mixtime::mt_duration")) {
       free_shift_count(ptype, S7_data(by), by@chronon, what = what, example = example)
     } else {
       free_shift_count(ptype, by, what = what, example = example)

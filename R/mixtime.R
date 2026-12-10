@@ -9,7 +9,7 @@
 #' 
 #' @export
 new_mixtime <- function(x = mt_linear()) {
-  stopifnot(S7_inherits(x, mt_time))
+  stopifnot(inherits(x, "mixtime::mt_time"))
   class_mixtime(list(x))
 }
 
@@ -174,7 +174,7 @@ mixtime <- function(data, chronon = time_chronon(data), cycle = time_cycle(data)
 #'
 #' @export
 is_mixtime <- function(x) {
-  S7_inherits(x, class_mixtime)
+  inherits(x, "mixtime::mixtime")
 }
 
 #' @method Summary mixtime::mixtime

@@ -497,7 +497,7 @@ time_parse_na <- function(compiled, discrete, k) {
 # the caller-requested chronon/cycle, filling in whichever of its properties
 # (tz, lat/lon, ...) were left unset.
 time_parse_recast <- function(x, chronon, cycle, discrete) {
-  if (S7::S7_inherits(x, mt_duration)) {
+  if (inherits(x, "mixtime::mt_duration")) {
     if (!is.null(cycle)) {
       cli::cli_abort("{.arg cycle} can't be used when parsing a {.fn dur} format.", call = NULL)
     }
@@ -521,7 +521,7 @@ time_parse_recast <- function(x, chronon, cycle, discrete) {
   # A tz-naive parse has no absolute instant to convert from - reinterpret it
   # as local wall-clock time in the target tz before any granule conversion.
   if (
-    S7::S7_inherits(from, mt_tz_unit) && S7::S7_inherits(chronon, mt_tz_unit) &&
+    inherits(from, "mixtime::mt_tz_unit") && inherits(chronon, "mixtime::mt_tz_unit") &&
       is.na(tz_name(from)) && !is.na(tz_name(chronon))
   ) {
     from <- granule_inherit_props(from, mt_tz_unit(tz = tz_name(chronon)))

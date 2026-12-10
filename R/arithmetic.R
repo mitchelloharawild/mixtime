@@ -413,13 +413,13 @@ method(time_shift, mt_time) <- function(
   if (is.character(by)) {
     by <- parse_time_unit(by)
   }
-  if (S7_inherits(by, mt_unit)) {
+  if (inherits(by, "mixtime::mt_unit")) {
     by <- duration(1L, by)
   }
   if (is_mixtime(by)) {
     by <- vecvec::unvecvec(by)
   }
-  if (!S7_inherits(by, mt_duration)) {
+  if (!inherits(by, "mixtime::mt_duration")) {
     cli::cli_abort("{.arg by} must be a time duration.")
   }
   S7_data(x) <- S7_data(x) + duration_shift(x, by, on_invalid)

@@ -172,7 +172,7 @@ chronon_gains_context <- function(from, to) {
 # A naive time can't be placed in a time zone: its local reading may occur
 # twice, or not at all, around a daylight saving transition.
 chronon_check_context <- function(from, to) {
-  if (S7_inherits(to, mt_tz_unit) && chronon_gains_context(from, to)) {
+  if (inherits(to, "mixtime::mt_tz_unit") && chronon_gains_context(from, to)) {
     cli::cli_abort(
       "Cannot convert from timezone-naive chronon to timezone-aware chronon.",
       call = NULL

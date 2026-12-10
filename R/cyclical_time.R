@@ -193,7 +193,7 @@ cyclical_time <- function(
   if (is.logical(data) && all(is.na(data)) && is.null(attributes(data))) {
     data <- rep(NA_integer_, length(data))
   }
-  if (!is_mixtime(data) && !S7_inherits(data, mt_time) && is.numeric(data)) {
+  if (!is_mixtime(data) && !inherits(data, "mixtime::mt_time") && is.numeric(data)) {
     if (discrete) data <- as.integer(round(data)) else data <- as.double(data)
     ptype <- mt_cyclical_free(data[0L], chronon = chronon, cycle = cycle)
     return(new_mixtime(free_from_position(data, ptype)))

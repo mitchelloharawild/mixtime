@@ -194,7 +194,7 @@
     by <- parse_time_unit(by)
   }
   # Numeric `by` uses chronon
-  if (is.numeric(by) && !S7_inherits(by, mt_unit)) {
+  if (is.numeric(by) && !inherits(by, "mixtime::mt_unit")) {
     by <- S7::set_props(chronon, n = by)
   }
 
@@ -340,7 +340,7 @@
 #   }
 
 #   # Convert `by` to match `ptype` units
-#   if (!is.null(arg$by) && S7_inherits(arg$by, mt_unit)) {
+#   if (!is.null(arg$by) && inherits(arg$by, "mixtime::mt_unit")) {
 #     arg$by <- chronon_cardinality(time_chronon(ptype), arg$by)
 #   }
 

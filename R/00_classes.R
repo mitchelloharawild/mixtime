@@ -275,7 +275,7 @@ mt_cyclical_free <- S7::new_class(
 
 # Make a granule time-zone-naive (a no-op for granules without a tz).
 granule_drop_tz <- function(x) {
-  if (S7_inherits(x, mt_tz_unit)) {
+  if (inherits(x, "mixtime::mt_tz_unit")) {
     x@tz <- naive_tz
   }
   x

@@ -252,7 +252,7 @@ component_mask <- function(calendar, chronon = NULL) {
   }
 
   as_tu <- function(g) {
-    if (!S7_inherits(g, mt_unit)) {
+    if (!inherits(g, "mixtime::mt_unit")) {
       g <- g(1L)
     }
     if (!is.null(chronon)) {

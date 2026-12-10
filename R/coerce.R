@@ -38,11 +38,11 @@
 # `time_of_day(0)` is 0), reading back as `cyclical_time()` reads numbers.
 # Linear time and durations are their chronon counts.
 time_as_number <- function(x) {
-  if (S7_inherits(x, mt_cyclical_free)) {
+  if (inherits(x, "mixtime::mt_cyclical_free")) {
     chronon <- attr(x, "chronon")
     cycle <- attr(x, "cycle")
     vec_data(x) + cyclical_labels(chronon, cycle)$start
-  } else if (S7_inherits(x, mt_cyclical)) {
+  } else if (inherits(x, "mixtime::mt_cyclical")) {
     chronon <- attr(x, "chronon")
     cycle <- attr(x, "cycle")
     cyclical_position(vec_data(x), chronon, cycle) + cyclical_labels(chronon, cycle)$start

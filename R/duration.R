@@ -88,7 +88,7 @@ duration <- function(
     return(new_mixtime(mt_duration(x, chronon = chronon)))
   }
 
-  if (S7_inherits(data, mt_time)) {
+  if (inherits(data, "mixtime::mt_time")) {
     cli::cli_abort(
       c(
         "{.var data} already has a chronon of {.val {time_granule_label(attr(data, 'chronon'))}}, but it isn't a duration.",

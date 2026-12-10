@@ -118,7 +118,7 @@ chronon_traverse <- function(
   direction = c("coarser", "finer"),
   graph = c("fixed", "cardinality")
 ) {
-  if (!S7_inherits(x, mt_unit)) {
+  if (!inherits(x, "mixtime::mt_unit")) {
     cli::cli_abort(
       "{.arg x} must be a time granule (e.g. {.code cal_gregorian$month(1L)}), not {.obj_type_friendly {x}}."
     )

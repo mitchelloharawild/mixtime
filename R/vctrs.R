@@ -144,7 +144,7 @@ mt_cast_from_numeric_free <- function(x, to, ..., x_arg = "", to_arg = "") {
 mt_cast_from_numeric <- function(x, to, ...) {
   # Bare numbers are read as `mixtime()` reads them, so a time point counts from
   # its chronon's epoch (e.g. 2026 is the year 2026). Durations have no epoch.
-  if (!S7_inherits(to, mt_duration)) {
+  if (!inherits(to, "mixtime::mt_duration")) {
     epoch <- chronon_epoch(attr(to, "chronon"))
     if (epoch != 0L) x <- x - epoch
   }
@@ -153,7 +153,7 @@ mt_cast_from_numeric <- function(x, to, ...) {
 }
 
 mt_cast_from_character <- function(x, to, ...) {
-  cycle <- if (S7_inherits(to, mt_cyclical) || S7_inherits(to, mt_cyclical_free)) attr(to, "cycle") else NULL
+  cycle <- if (inherits(to, "mixtime::mt_cyclical") || inherits(to, "mixtime::mt_cyclical_free")) attr(to, "cycle") else NULL
   data <- vec_data(time_parse_impl(
     x,
     chronon = attr(to, "chronon"),
@@ -187,7 +187,7 @@ cycle_incompatible_details <- paste0(
 
 # --- time-to-time cast (same kind) ---
 mt_cast_time_time <- function(x, to, ..., x_arg = "", to_arg = "") {
-  if (S7_inherits(to, mt_duration)) {
+  if (inherits(to, "mixtime::mt_duration")) {
     discrete <- is.integer(vec_data(to))
     x <- as.numeric(vec_data(x)) * chronon_cardinality(attr(to, "chronon"), attr(x, "chronon"))
     # Whole granules only, as in `duration()`
@@ -195,7 +195,7 @@ mt_cast_time_time <- function(x, to, ..., x_arg = "", to_arg = "") {
     attributes(x) <- attributes(to)
     return(x)
   }
-  if (S7_inherits(to, mt_cyclical) &&
+  if (inherits(to, "mixtime::mt_cyclical") &&
       is.null(cycle_common(attr(x, "cycle"), attr(to, "cycle")))) {
     vctrs::stop_incompatible_cast(
       x, to, x_arg = x_arg, to_arg = to_arg,
@@ -258,10 +258,10 @@ mt_ptype2_time_time_free <- function(x, y, ..., x_arg = "", y_arg = "") {
 
 # --- prototype2 between two time vectors of the same kind ---
 mt_ptype2_time_time <- function(x, y, ..., x_arg = "", y_arg = "") {
-  x_dur <- S7_inherits(x, mt_duration)
-  y_dur <- S7_inherits(y, mt_duration)
-  x_cyc <- S7_inherits(x, mt_cyclical)
-  y_cyc <- S7_inherits(y, mt_cyclical)
+  x_dur <- inherits(x, "mixtime::mt_duration")
+  y_dur <- inherits(y, "mixtime::mt_duration")
+  x_cyc <- inherits(x, "mixtime::mt_cyclical")
+  y_cyc <- inherits(y, "mixtime::mt_cyclical")
   if (x_dur != y_dur || x_cyc != y_cyc) {
     vctrs::stop_incompatible_type(x, y, x_arg = x_arg, y_arg = y_arg)
   }
