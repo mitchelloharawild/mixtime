@@ -57,12 +57,28 @@ traverse_methods <- function(x) {
 }
 
 chronon_has_method <- function(generic, x, y) {
+  # Method lookup is comparatively slow and this is called several times per
+  # conversion, but the answer only depends on the classes of `x` and `y` and
+  # on the methods registered (which can only be added to), so it is cached.
+  key <- paste(
+    attr(generic, "name", exact = TRUE), method_count(generic),
+    paste(class(x), collapse = "/"), paste(class(y), collapse = "/"),
+    sep = "|"
+  )
+  if (!is.null(has <- .chronon_has_method_cache[[key]])) {
+    return(has)
+  }
+
   # Distinguish a specific method from the graph-traversal fallback.
-  !identical(
+  has <- !identical(
     method(generic, object = list(x, y)),
     method(generic, list(mt_unit, mt_unit))
   )
+  .chronon_has_method_cache[[key]] <- has
+  has
 }
+
+.chronon_has_method_cache <- new.env(parent = emptyenv())
 
 S7_signature_id <- function(sig) {
   # If the argument is an S7 class, return the class identifiers (package and name)
