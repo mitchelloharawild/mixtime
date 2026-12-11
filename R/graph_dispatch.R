@@ -689,7 +689,7 @@ S7_graph_dispatch_multi <- function(
     } else if (length(finest) && supplied_n[[finest]] <= 1) {
       supplied[[finest]]
     } else {
-      granule <- graph$classes[[node$node]](1L, calendar = start@calendar)
+      granule <- new_granule(graph$classes[[node$node]], 1L, calendar = attr(start, "calendar", exact = TRUE))
       if (start_informs) granule_inherit_props(granule, start) else granule
     }
 

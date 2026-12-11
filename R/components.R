@@ -253,7 +253,7 @@ component_mask <- function(calendar, chronon = NULL) {
 
   as_tu <- function(g) {
     if (!inherits(g, "mixtime::mt_unit")) {
-      g <- g(1L)
+      g <- new_granule(g)
     }
     if (!is.null(chronon)) {
       g <- granule_inherit_props(g, chronon)

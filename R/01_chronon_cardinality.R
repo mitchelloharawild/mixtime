@@ -174,7 +174,7 @@ method(chronon_cardinality, list(mt_unit, mt_unit)) <- function(x, y, at = NULL,
   # Initialise intermediate classes with 1L and adjacent properties
   path[c(-1, -length(path))] <- lapply(path[c(-1, -length(path))], function(tu){
     # Ideally inherit from `x`, but if incomplete inherit from `y`
-    granule_inherit_props(granule_inherit_props(tu(1L, calendar = NULL), x), y)
+    granule_inherit_props(granule_inherit_props(new_granule(tu, 1L, calendar = NULL), x), y)
   })
   
   result <- path[[1]]
@@ -204,8 +204,8 @@ method(chronon_cardinality_fixed, list(mt_unit, mt_unit)) <- function(x, y) {
 
   result <- 1
   for (i in seq(2, length.out = length(path) - 1)) {
-    fine <- path[[i]](1L, calendar = x@calendar)
-    coarse <- path[[i - 1]](1L, calendar = y@calendar)
+    fine <- new_granule(path[[i]], 1L, calendar = attr(x, "calendar", exact = TRUE))
+    coarse <- new_granule(path[[i - 1]], 1L, calendar = attr(y, "calendar", exact = TRUE))
     # Allow the fixed cardinality method to be defined in either direction.
     result <- result * if (!chronon_has_method(chronon_cardinality_fixed, fine, coarse)) {
       1 / chronon_cardinality_fixed(coarse, fine)

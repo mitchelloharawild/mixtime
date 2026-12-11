@@ -90,7 +90,7 @@ chronon_convert_graph <- function(x, from, to, discrete = FALSE) {
       function(tu) {
         # Ideally inherit from `to`, but if incomplete inherit from `from`
         granule_inherit_props(
-          granule_inherit_props(tu(1L, calendar = NULL), to),
+          granule_inherit_props(new_granule(tu, 1L, calendar = NULL), to),
           from
         )
       }
