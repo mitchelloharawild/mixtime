@@ -175,7 +175,7 @@ duration_combine <- function(e1, e2, op) {
   if (identical(op, `/`)) {
     return(as.vector(res))
   }
-  mt_duration(res, chronon = tu)
+  new_mt_time(class = mt_duration, res, chronon = tu)
 }
 
 # --- math ---------------------------------------------------------------------
@@ -305,7 +305,7 @@ method(`-`, list(mt_time, mt_time)) <- function(e1, e2) {
   tu <- chronon_glb_impl(list(x_chronon, y_chronon))
   cx <- chronon_convert(e1, tu, discrete = FALSE)
   cy <- chronon_convert(e2, tu, discrete = FALSE)
-  mt_duration(cx - cy, chronon = tu)
+  new_mt_time(class = mt_duration, cx - cy, chronon = tu)
 }
 
 # --- relative time (linear time and durations) --------------------------------

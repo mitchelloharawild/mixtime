@@ -195,7 +195,7 @@ cyclical_time <- function(
   }
   if (!is_mixtime(data) && !inherits(data, "mixtime::mt_time") && is.numeric(data)) {
     if (discrete) data <- as.integer(round(data)) else data <- as.double(data)
-    ptype <- mt_cyclical_free(data[0L], chronon = chronon, cycle = cycle)
+    ptype <- new_mt_time(class = mt_cyclical_free, data[0L], chronon = chronon, cycle = cycle)
     return(new_mixtime(free_from_position(data, ptype)))
   }
 

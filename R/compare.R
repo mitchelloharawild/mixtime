@@ -529,7 +529,7 @@ NULL
 # displays: the integer position from chronon_parts(), plus the fraction a
 # continuous (double) time model carries but chronon_parts() floors away.
 cyclical_position <- function(x, chronon, cycle) {
-  x <- mt_cyclical(x, chronon = chronon, cycle = cycle)
+  x <- new_mt_time(class = mt_cyclical, x, chronon = chronon, cycle = cycle)
   pos <- chronon_parts(x, cyclical = list(list(chronon, cycle)))$cyclical[[1L]]
   xd <- S7_data(x)
   if (is.double(xd)) {

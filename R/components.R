@@ -220,7 +220,7 @@ component_parts <- function(x_time, specs, calendar) {
         } else {
           xd[rep(NA_integer_, n)]
         }
-        mt_cyclical(vals, chronon = spec[[1L]], cycle = spec[[2L]])
+        new_mt_time(class = mt_cyclical, vals, chronon = spec[[1L]], cycle = spec[[2L]])
       } else {
         # Linear: NA for an indeterminate component; otherwise an infinite time
         # has an infinite count, so carry the input's +/-Inf (and NA) through.
@@ -229,7 +229,7 @@ component_parts <- function(x_time, specs, calendar) {
         } else {
           xd[rep(NA_integer_, n)]
         }
-        mt_linear(vals, chronon = spec[[1L]])
+        new_mt_time(class = mt_linear, vals, chronon = spec[[1L]])
       }
     },
     dots = list(evaled, linear_vals, determinable),

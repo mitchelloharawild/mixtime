@@ -501,11 +501,11 @@ compose_recompose <- function(chain, discrete, cycle = NULL, strict = TRUE) {
     }
   }
   if (is.null(cycle)) {
-    mt_linear(running_count, chronon = running_chronon)
+    new_mt_time(class = mt_linear, running_count, chronon = running_chronon)
   } else {
     # No lin() - an underspecified position (mt_cyclical_free), not
     # mt_cyclical. Its constructor drops any time zone.
-    mt_cyclical_free(running_count, chronon = running_chronon, cycle = cycle)
+    new_mt_time(class = mt_cyclical_free, running_count, chronon = running_chronon, cycle = cycle)
   }
 }
 
@@ -625,9 +625,9 @@ compose_from_local <- function(
     value <- as.integer(value)
   }
   if (inherits(x, "mixtime::mt_cyclical")) {
-    mt_cyclical(value, chronon = chronon, cycle = attr(x, "cycle"))
+    new_mt_time(class = mt_cyclical, value, chronon = chronon, cycle = attr(x, "cycle"))
   } else {
-    mt_linear(value, chronon = chronon)
+    new_mt_time(class = mt_linear, value, chronon = chronon)
   }
 }
 

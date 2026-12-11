@@ -371,7 +371,7 @@ method(`-`, list(mt_cyclical_free, mt_cyclical_free)) <- function(e1, e2) {
       all(res == round(res), na.rm = TRUE)) {
     res <- as.integer(round(res))
   }
-  mt_duration(res, chronon = tu)
+  new_mt_time(class = mt_duration, res, chronon = tu)
 }
 
 # A free value and a linear or located time point (either order)

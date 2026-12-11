@@ -155,9 +155,9 @@ mixtime <- function(data, chronon = time_chronon(data), cycle = time_cycle(data)
 
   new_mixtime(
     if (is.null(cycle)) {
-      mt_linear(data, chronon = chronon)
+      new_mt_time(class = mt_linear, data, chronon = chronon)
     } else {
-      mt_cyclical(data, chronon = chronon, cycle = cycle)
+      new_mt_time(class = mt_cyclical, data, chronon = chronon, cycle = cycle)
     }
   )
 }

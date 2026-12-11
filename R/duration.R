@@ -85,7 +85,7 @@ duration <- function(
     # Discrete durations count whole granules, so a partial granule of either
     # sign is dropped (-4 days is 0 weeks, not -1).
     if (discrete) x <- as.integer(trunc(round_ulp(x)))
-    return(new_mixtime(mt_duration(x, chronon = chronon)))
+    return(new_mixtime(new_mt_time(class = mt_duration, x, chronon = chronon)))
   }
 
   if (inherits(data, "mixtime::mt_time")) {
@@ -101,7 +101,7 @@ duration <- function(
   if (!is.numeric(data)) {
     cli::cli_abort("{.var data} must be a numeric vector.", call. = FALSE)
   }
-  new_mixtime(mt_duration(data, chronon = chronon))
+  new_mixtime(new_mt_time(class = mt_duration, data, chronon = chronon))
 }
 
 #' Duration function factory
@@ -146,7 +146,7 @@ duration <- function(
 # existing durations, which internal callers (e.g. time_chronon() methods)
 # don't need.
 new_duration <- function(data, chronon) {
-  new_mixtime(mt_duration(data, chronon = chronon))
+  new_mixtime(new_mt_time(class = mt_duration, data, chronon = chronon))
 }
 
 new_duration_fn <- function(chronon, default_calendar = cal_gregorian) {

@@ -250,7 +250,8 @@ mt_ptype2_time_time_free <- function(x, y, ..., x_arg = "", y_arg = "") {
       details = cycle_incompatible_details
     )
   }
-  mt_cyclical_free(
+  new_mt_time(
+    class = mt_cyclical_free,
     chronon = chronon_glb_impl(list(attr(x, "chronon"), attr(y, "chronon"))),
     cycle = cycle
   )
@@ -275,7 +276,8 @@ mt_ptype2_time_time <- function(x, y, ..., x_arg = "", y_arg = "") {
         details = cycle_incompatible_details
       )
     }
-    return(mt_cyclical(
+    return(new_mt_time(
+      class = mt_cyclical,
       chronon = chronon_glb_impl(list(attr(x, "chronon"), attr(y, "chronon"))),
       cycle = cycle
     ))
@@ -283,9 +285,9 @@ mt_ptype2_time_time <- function(x, y, ..., x_arg = "", y_arg = "") {
   data <- vec_ptype2(vec_data(x), vec_data(y))
   chronon <- chronon_glb_impl(list(attr(x, "chronon"), attr(y, "chronon")))
   if (x_dur) {
-    mt_duration(data, chronon = chronon)
+    new_mt_time(class = mt_duration, data, chronon = chronon)
   } else {
-    mt_linear(data, chronon = chronon)
+    new_mt_time(class = mt_linear, data, chronon = chronon)
   }
 }
 
