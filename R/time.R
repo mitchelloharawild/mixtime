@@ -12,14 +12,24 @@ S7::method(vec_restore, mt_time) <- function(x, to, ...) {
 
 #' @export
 S7::method(`[`, mt_time) <- function(x, i, ...) {
-  S7::S7_data(x) <- S7::S7_data(x)[i]
-  x
+  mt_set_data(x, unclass(x)[i])
 }
 
 #' @export
 S7::method(`[[`, mt_time) <- function(x, i, ...) {
-  S7::S7_data(x) <- S7::S7_data(x)[[i]]
-  x
+  mt_set_data(x, unclass(x)[[i]])
+}
+
+# Replace the data of time vector `x` with `value`, keeping the class and
+# properties of `x`, as `S7::S7_data<-` does. Subsetting is frequent (e.g. in
+# vctrs prototypes), so this skips S7's checks and validation: `value` must be
+# numeric data taken from `x`.
+mt_set_data <- function(x, value) {
+  attrs <- attributes(x)
+  for (name in intersect(names(attrs), c(S7_class_attrs, "chronon", "cycle"))) {
+    attr(value, name) <- attrs[[name]]
+  }
+  value
 }
 
 #' @method [<- mixtime::mt_time

@@ -61,3 +61,10 @@ test_that("new_mixtime() matches the class_mixtime() constructor", {
     class_mixtime(list(x, y), integer())
   )
 })
+
+test_that("subsetting time vectors keeps their class and properties", {
+  x <- mt_cyclical(c(a = 1L, b = 2L, c = 3L), chronon = cal_gregorian$month(1L), cycle = cal_gregorian$year(1L))
+  expect_identical(x[2:3], mt_cyclical(c(b = 2L, c = 3L), chronon = cal_gregorian$month(1L), cycle = cal_gregorian$year(1L)))
+  expect_identical(x[[2]], mt_cyclical(2L, chronon = cal_gregorian$month(1L), cycle = cal_gregorian$year(1L)))
+  expect_identical(x[0], mt_cyclical(setNames(integer(), character()), chronon = cal_gregorian$month(1L), cycle = cal_gregorian$year(1L)))
+})

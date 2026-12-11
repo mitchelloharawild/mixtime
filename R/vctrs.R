@@ -25,7 +25,7 @@ vec_ptype2_mixtime <- function(x, y, ...) {
   # Mixtime vectors hold differing time types side by side, so their common
   # type keeps every part type (see `vec_ptype_mixtime()`).
   if (is_mixtime(x) && is_mixtime(y)) {
-    return(class_mixtime(x = c(x@x, y@x), i = integer()))
+    return(new_mixtime_parts(c(x@x, y@x), integer()))
   }
 
   # Numbers combined with free cyclical time are positions in its cycle.
@@ -36,7 +36,7 @@ vec_ptype2_mixtime <- function(x, y, ...) {
 
 # An empty mixtime of any time types. It holds no types: vecvec (>= 2.0.0)
 # reads an empty mixtime holding a type as a mixtime of that type.
-mixtime_any <- function() class_mixtime()
+mixtime_any <- function() new_mixtime_parts()
 
 # Casts between mixtimes give the form of `to` (single or mixed time types),
 # as vctrs needs when combining them. Set in .onLoad(): vecvec < 2.0.0 has no
@@ -46,7 +46,7 @@ vecvec_cast_form <- function(x, to, ...) x
 # The prototype of a mixtime keeps the (empty) types of its parts, so that
 # vec_ptype2() can tell which types are being combined.
 vec_ptype_mixtime <- function(x, ..., x_arg = "") {
-  class_mixtime(x = lapply(x@x, vec_ptype), i = integer())
+  new_mixtime_parts(lapply(x@x, vec_ptype), integer())
 }
 
 vec_cast_to_mixtime <- function(x, to, ...) {
