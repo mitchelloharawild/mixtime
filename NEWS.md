@@ -1,5 +1,7 @@
 # mixtime (development version)
 
+* Fixed `chronon_divmod()` remainders across variable-length calendar units (#110).
+
 # mixtime 0.5.2
 
 ## Bug fixes
