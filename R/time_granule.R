@@ -12,9 +12,10 @@ granule_inherit_props <- function(x, parent) {
   if (length(naive_props) == 0L) {
     return(x)
   }
-  naive_props <- intersect(naive_props, S7::prop_names(parent))
-  parent_props <- lapply(naive_props, function(prop) S7::prop(parent, prop))
-  names(parent_props) <- naive_props
+  # Naive properties have no getter, so the parent's are read as attributes too.
+  parent_attrs <- attributes(parent)
+  naive_props <- intersect(naive_props, names(parent_attrs))
+  parent_props <- parent_attrs[naive_props]
   changed <- !mapply(identical, attrs[naive_props], parent_props)
   if (any(changed)) {
     props(x) <- parent_props[changed]
@@ -78,11 +79,16 @@ granule_identical <- function(x, y) {
   if (!identical(S7_class_id(x), S7_class_id(y))) {
     return(FALSE)
   }
-  x_props <- props(x)
-  y_props <- props(y)
-  # Calendar membership does not change a unit's size or physical context.
-  x_props$calendar <- y_props$calendar <- NULL
-  props_equal(x_props, y_props)
+  props_equal(granule_context_props(x), granule_context_props(y))
+}
+
+# The properties of granule `x`, other than its calendar (calendar membership
+# does not change a unit's size or physical context), sorted by name. They are
+# read from its attributes, as only the calendar property has a getter.
+granule_context_props <- function(x) {
+  props <- attributes(x)
+  props <- props[setdiff(names(props), c(S7_class_attrs, "calendar"))]
+  props[order(names(props))]
 }
 
 # Are the named property lists `x` and `y` the same, treating integer and
