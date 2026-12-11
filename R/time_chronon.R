@@ -105,22 +105,26 @@ S7::method(time_chronon, S7::new_S3_class("POSIXt")) <- function(x) {
 # With fewer than two distinct observations there is no interval, so the
 # `fallback` unit is used (defaulting to the finest candidate unit).
 chronon_from_interval <- function(x, units, sizes, ..., fallback = units[[length(units)]]) {
+  # Units with further properties (e.g. a `tz`) are validated by their
+  # constructor; plain units are built directly.
+  unit <- if (...length() == 0L) new_granule else function(u) u(1L, ...)
+
   x <- unique(x[is.finite(x)])
-  if (length(x) < 2L) return(fallback(1L, ...))
+  if (length(x) < 2L) return(unit(fallback))
 
   for (i in seq_along(units)) {
     v <- x / sizes[[i]]
     if (any(abs(v - round(v)) > 1e-6)) next
 
     v <- round(v)
-    chronon <- units[[i]](1L, ...)
+    chronon <- unit(units[[i]])
     n <- Reduce(gcd, abs(diff(sort(v))))
     if (n > 1L && all(v %% n == 0)) {
       chronon@n <- chronon@n * n
     }
     return(chronon)
   }
-  fallback(1L, ...)
+  unit(fallback)
 }
 
 # {tsibble} time classes
