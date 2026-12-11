@@ -10,7 +10,7 @@
 #' @export
 new_mixtime <- function(x = mt_linear()) {
   stopifnot(inherits(x, "mixtime::mt_time"))
-  class_mixtime(list(x))
+  new_mixtime_parts(list(x))
 }
 
 #' Create a mixtime vector
