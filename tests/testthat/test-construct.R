@@ -34,6 +34,8 @@ test_that("new_mt_time() checks its inputs like the S7 validators", {
 })
 
 test_that("new_granule() matches the unit constructors", {
+  expect_identical(new_granule(mt_unit), mt_unit(1L))
+  expect_identical(new_granule(cal_isoweek$week), cal_isoweek$week(1L))
   expect_identical(new_granule(cal_gregorian$month), cal_gregorian$month(1L))
   expect_identical(new_granule(cal_gregorian$month, 3), cal_gregorian$month(3L))
   expect_identical(

@@ -47,7 +47,7 @@ S7::method(time_chronon, mt_time) <- function(x) {
 }
 
 S7::method(time_chronon, class_any) <- function(x) {
-  new_duration(rep(1L, length(x)), mt_unit(1L))
+  new_duration(rep(1L, length(x)), new_granule(mt_unit))
 }
 
 S7::method(time_chronon, S7::new_S3_class("Date")) <- function(x) {
@@ -125,26 +125,26 @@ chronon_from_interval <- function(x, units, sizes, ..., fallback = units[[length
 
 # {tsibble} time classes
 S7::method(time_chronon, S7::new_S3_class("yearquarter")) <- function(x) {
-  new_duration(rep(1L, length(x)), chronon = cal_gregorian$quarter(1L))
+  new_duration(rep(1L, length(x)), chronon = new_granule(cal_gregorian$quarter))
 }
 S7::method(time_chronon, S7::new_S3_class("yearmonth")) <- function(x) {
-  new_duration(rep(1L, length(x)), chronon = cal_gregorian$month(1L))
+  new_duration(rep(1L, length(x)), chronon = new_granule(cal_gregorian$month))
 }
 S7::method(time_chronon, S7::new_S3_class("yearweek")) <- function(x) {
-  new_duration(rep(1L, length(x)), chronon = cal_isoweek$week(1L))
+  new_duration(rep(1L, length(x)), chronon = new_granule(cal_isoweek$week))
 }
 
 # {zoo} time classes
 S7::method(time_chronon, S7::new_S3_class("yearqtr")) <- function(x) {
-  new_duration(rep(1L, length(x)), chronon = cal_gregorian$quarter(1L))
+  new_duration(rep(1L, length(x)), chronon = new_granule(cal_gregorian$quarter))
 }
 S7::method(time_chronon, S7::new_S3_class("yearmon")) <- function(x) {
-  new_duration(rep(1L, length(x)), chronon = cal_gregorian$month(1L))
+  new_duration(rep(1L, length(x)), chronon = new_granule(cal_gregorian$month))
 }
 
 # {hms} time class
 S7::method(time_chronon, S7::new_S3_class("hms")) <- function(x) {
-  new_duration(rep(1L, length(x)), chronon = cal_gregorian$second(1L))
+  new_duration(rep(1L, length(x)), chronon = new_granule(cal_gregorian$second))
 }
 
 # {lubridate::Period} time class
