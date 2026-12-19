@@ -18,7 +18,7 @@ mt_unit_display <- function(x, units, parts, ...) {
         call = NULL
       )
     }
-  } else if (is_mt <- S7_inherits(x, mt_unit)) {
+  } else if (is_mt <- inherits(x, "mixtime::mt_unit")) {
     xi <- vec_match(
       data.frame(x = x@n, tu = S7_class_id(x)),
       data.frame(x = vapply(units, function(u) u@n, numeric(1L)), tu = vapply(units, S7_class_id, character(1L)))
@@ -54,7 +54,7 @@ format_token_spec <- function(tok) {
 
 # Formats duration `x` for a `{dur(...)}` token, in units of the token's granule.
 format_duration_token <- function(tok, x) {
-  if (!S7_inherits(x, mt_duration)) {
+  if (!inherits(x, "mixtime::mt_duration")) {
     cli::cli_abort(
       c(
         "{.fn dur} can only format durations.",
@@ -73,7 +73,7 @@ format_duration_token <- function(tok, x) {
 time_format_default <- function(x, attr = TRUE) {
   chronon <- base::attr(x, "chronon")
 
-  if (S7_inherits(x, mt_duration)) {
+  if (inherits(x, "mixtime::mt_duration")) {
     return(chronon_format_duration(chronon))
   }
 
@@ -116,7 +116,7 @@ time_format_impl <- function(x, format = time_format_default(x, attr = attr), ..
         tz = tz_abbreviation,
         loc = function(x) {
           chronon <- attr(x, "chronon")
-          if (!S7_inherits(mt_loc_unit)) return("")
+          if (!inherits(chronon, "mixtime::mt_loc_unit")) return("")
           lat <- chronon@lat
           lon <- chronon@lon
           alt <- chronon@alt

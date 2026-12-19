@@ -1,13 +1,25 @@
 #' @importFrom S7 props props<-
 granule_inherit_props <- function(x, parent) {
-  if (is.null(x@calendar)) {
+  # This runs several times per conversion, so it reads properties from their
+  # attributes (skipping S7's getters) and only sets the properties it changes.
+  if (is.null(attr(x, "calendar", exact = TRUE))) {
     x@calendar <- parent@calendar
   }
-  naive_props <- is.naive(props <- props(x))
-  parent_props <- props(parent)
-  inherit_props <- intersect(names(props)[naive_props], names(parent_props))
-  props[inherit_props] <- parent_props[inherit_props]
-  props(x) <- props
+
+  # Naive properties (e.g. an unset `tz`) are stored as `mt_naive` attributes.
+  attrs <- attributes(x)
+  naive_props <- names(attrs)[is.naive(attrs)]
+  if (length(naive_props) == 0L) {
+    return(x)
+  }
+  # Naive properties have no getter, so the parent's are read as attributes too.
+  parent_attrs <- attributes(parent)
+  naive_props <- intersect(naive_props, names(parent_attrs))
+  parent_props <- parent_attrs[naive_props]
+  changed <- !mapply(identical, attrs[naive_props], parent_props)
+  if (any(changed)) {
+    props(x) <- parent_props[changed]
+  }
   x
 }
 
@@ -67,11 +79,16 @@ granule_identical <- function(x, y) {
   if (!identical(S7_class_id(x), S7_class_id(y))) {
     return(FALSE)
   }
-  x_props <- props(x)
-  y_props <- props(y)
-  # Calendar membership does not change a unit's size or physical context.
-  x_props$calendar <- y_props$calendar <- NULL
-  props_equal(x_props, y_props)
+  props_equal(granule_context_props(x), granule_context_props(y))
+}
+
+# The properties of granule `x`, other than its calendar (calendar membership
+# does not change a unit's size or physical context), sorted by name. They are
+# read from its attributes, as only the calendar property has a getter.
+granule_context_props <- function(x) {
+  props <- attributes(x)
+  props <- props[setdiff(names(props), c(S7_class_attrs, "calendar"))]
+  props[order(names(props))]
 }
 
 # Are the named property lists `x` and `y` the same, treating integer and

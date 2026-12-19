@@ -32,9 +32,18 @@
 chronon_convert <- S7::new_generic("chronon_convert", "x")
 
 chronon_convert_impl <- function(x, from, to, discrete) {
+  x <- as.double(vec_data(x))
+
+  # Identity conversions (e.g. a yearmonth at its native month chronon) need
+  # neither property inheritance nor a context check: `to` inheriting from an
+  # identical `from` leaves it unchanged, and identical contexts are compatible.
+  if (granule_identical(from, to)) {
+    x <- if (discrete) floor_ulp(x) else x
+    return(if (discrete) as.integer(x) else x)
+  }
+
   # Inherit granule properties from `from` if not given in `to` granule
   to <- granule_inherit_props(to, from)
-  x <- as.double(vec_data(x))
   chronon_check_context(from, to)
 
   if (granule_identical(from, to)) {
@@ -81,7 +90,7 @@ chronon_convert_graph <- function(x, from, to, discrete = FALSE) {
       function(tu) {
         # Ideally inherit from `to`, but if incomplete inherit from `from`
         granule_inherit_props(
-          granule_inherit_props(tu(1L, calendar = NULL), to),
+          granule_inherit_props(new_granule(tu, 1L, calendar = NULL), to),
           from
         )
       }
@@ -148,7 +157,7 @@ method(chronon_convert, S7::class_any) <- function(
 ) {
   from <- chronon_glb(x)
   if (!allow_indeterminate) check_convert_determinate(x, from, to)
-  chronon_convert_impl(as.numeric(if (S7_inherits(x, mt_time)) vec_data(x) else x), from, to, discrete)
+  chronon_convert_impl(as.numeric(if (inherits(x, "mixtime::mt_time")) vec_data(x) else x), from, to, discrete)
 }
 
 # A discrete time spans its whole chronon, so converting it to a chronon it
@@ -156,7 +165,7 @@ method(chronon_convert, S7::class_any) <- function(
 # a month). Checked once from the chronons rather than element-wise; times from
 # other classes (Date, POSIXct, ...) are discrete.
 check_convert_determinate <- function(x, from, to) {
-  discrete <- !S7_inherits(x, mt_time) || is.integer(vec_data(x))
+  discrete <- !inherits(x, "mixtime::mt_time") || is.integer(vec_data(x))
   if (chronon_is_determinate_at(from, to, discrete)) {
     return(invisible())
   }

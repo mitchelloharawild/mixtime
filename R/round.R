@@ -67,7 +67,7 @@ method(time_floor, S7::class_any) <- function(x, granule, ...) {
 # (e.g. local midnight).
 time_round_impl <- function(x, granule, round_fn) {
   if (is.character(granule)) granule <- parse_time_unit(granule)
-  if (S7_inherits(granule, mt_unit)) granule <- duration(1L, granule)
+  if (inherits(granule, "mixtime::mt_unit")) granule <- duration(1L, granule)
   if (length(granule) != 1L) {
     cli::cli_abort("{.var granule} must be a single time duration", call. = FALSE)
   }
@@ -75,7 +75,8 @@ time_round_impl <- function(x, granule, round_fn) {
   by@n <- by@n * as.numeric(granule)
 
   # Inherit non-naive attributes from chronon
-  by <- granule_inherit_props(by, chronon <- chronon_glb(x))
+  chronon <- chronon_glb(x)
+  by <- granule_inherit_props(by, chronon)
 
   # Native numeric value of `x`, in its own chronon (an exact conversion)
   res <- chronon_convert(x, chronon)

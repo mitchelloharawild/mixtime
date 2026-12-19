@@ -65,7 +65,7 @@ chronon_cardinality <- S7::new_generic(
   function(x, y = chronon_glb(at), at = NULL, ...) {
     # Convert time points to the `y` chronon containing them
     if (is.object(at) && (inherits(at, c("Date", "POSIXt")) ||
-        S7_inherits(at, mt_linear) || S7_inherits(at, class_mixtime))) {
+        inherits(at, "mixtime::mt_linear") || inherits(at, "mixtime::mixtime"))) {
       at <- chronon_convert(at, y, discrete = TRUE, allow_indeterminate = FALSE)
     }
     S7::S7_dispatch()
@@ -174,7 +174,7 @@ method(chronon_cardinality, list(mt_unit, mt_unit)) <- function(x, y, at = NULL,
   # Initialise intermediate classes with 1L and adjacent properties
   path[c(-1, -length(path))] <- lapply(path[c(-1, -length(path))], function(tu){
     # Ideally inherit from `x`, but if incomplete inherit from `y`
-    granule_inherit_props(granule_inherit_props(tu(1L, calendar = NULL), x), y)
+    granule_inherit_props(granule_inherit_props(new_granule(tu, 1L, calendar = NULL), x), y)
   })
   
   result <- path[[1]]
@@ -183,7 +183,7 @@ method(chronon_cardinality, list(mt_unit, mt_unit)) <- function(x, y, at = NULL,
 
     result <- chronon_cardinality(path[[i]], result, at, ...)
     # Class the result with the next class in the path
-    result <- S7::set_props(path[[i]], n = result)
+    result <- S7::set_props(path[[i]], n = result, .check = FALSE)
   }
 
   result@n
@@ -204,8 +204,8 @@ method(chronon_cardinality_fixed, list(mt_unit, mt_unit)) <- function(x, y) {
 
   result <- 1
   for (i in seq(2, length.out = length(path) - 1)) {
-    fine <- path[[i]](1L, calendar = x@calendar)
-    coarse <- path[[i - 1]](1L, calendar = y@calendar)
+    fine <- new_granule(path[[i]], 1L, calendar = attr(x, "calendar", exact = TRUE))
+    coarse <- new_granule(path[[i - 1]], 1L, calendar = attr(y, "calendar", exact = TRUE))
     # Allow the fixed cardinality method to be defined in either direction.
     result <- result * if (!chronon_has_method(chronon_cardinality_fixed, fine, coarse)) {
       1 / chronon_cardinality_fixed(coarse, fine)

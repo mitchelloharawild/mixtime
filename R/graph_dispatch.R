@@ -57,12 +57,28 @@ traverse_methods <- function(x) {
 }
 
 chronon_has_method <- function(generic, x, y) {
+  # Method lookup is comparatively slow and this is called several times per
+  # conversion, but the answer only depends on the classes of `x` and `y` and
+  # on the methods registered (which can only be added to), so it is cached.
+  key <- paste(
+    attr(generic, "name", exact = TRUE), method_count(generic),
+    paste(class(x), collapse = "/"), paste(class(y), collapse = "/"),
+    sep = "|"
+  )
+  if (!is.null(has <- .chronon_has_method_cache[[key]])) {
+    return(has)
+  }
+
   # Distinguish a specific method from the graph-traversal fallback.
-  !identical(
+  has <- !identical(
     method(generic, object = list(x, y)),
     method(generic, list(mt_unit, mt_unit))
   )
+  .chronon_has_method_cache[[key]] <- has
+  has
 }
+
+.chronon_has_method_cache <- new.env(parent = emptyenv())
 
 S7_signature_id <- function(sig) {
   # If the argument is an S7 class, return the class identifiers (package and name)
@@ -111,6 +127,16 @@ compile_signature_graph <- function(signatures) {
 # (unique()-ing ~35 signature objects) on every chronon_convert() call.
 .chronon_signature_cache <- new.env(parent = emptyenv())
 
+# The number of methods registered for an S7 generic, used to validate the
+# graph cache. This counts the entries of the generic's method table directly
+# (a nested environment per dispatch argument), which is ~50x cheaper than
+# building the S7_methods() data.frame that method_signatures() uses, and is
+# called on every chronon conversion.
+method_count <- function(generic) {
+  methods <- attr(generic, "methods", exact = TRUE)
+  sum(vapply(as.list.environment(methods, all.names = TRUE), length, integer(1L)))
+}
+
 # The divmod graph only uses edges from direct chronon_divmod() methods and
 # fixed (context-independent) chronon_cardinality_fixed() methods.
 #
@@ -121,13 +147,17 @@ compile_signature_graph <- function(signatures) {
 # supply this ordering - instead the ordering is provided by
 # chronon_cardinality() and chronon_cardinality_fixed() signatures
 chronon_divmod_graph <- function() {
-  sig_divmod <- method_signatures(chronon_divmod)
-  sig_fixed <- method_signatures(chronon_cardinality_fixed)
-  sig_cardinality <- method_signatures(chronon_cardinality)
-  n <- length(sig_divmod) + length(sig_fixed) + length(sig_cardinality)
+  n <- c(
+    method_count(chronon_divmod),
+    method_count(chronon_cardinality_fixed),
+    method_count(chronon_cardinality)
+  )
 
   cache <- .chronon_signature_cache
   if (!identical(cache$divmod_n, n)) {
+    sig_divmod <- method_signatures(chronon_divmod)
+    sig_fixed <- method_signatures(chronon_cardinality_fixed)
+    sig_cardinality <- method_signatures(chronon_cardinality)
     cache$divmod_n <- n
     graph <- compile_signature_graph(unique(c(sig_divmod, sig_fixed)))
 
@@ -148,12 +178,15 @@ chronon_divmod_graph <- function() {
 }
 
 chronon_cardinality_graph <- function() {
-  sig_card <- method_signatures(chronon_cardinality)
-  sig_fixed <- method_signatures(chronon_cardinality_fixed)
-  n <- length(sig_card) + length(sig_fixed)
+  n <- c(
+    method_count(chronon_cardinality),
+    method_count(chronon_cardinality_fixed)
+  )
 
   cache <- .chronon_signature_cache
   if (!identical(cache$cardinality_n, n)) {
+    sig_card <- method_signatures(chronon_cardinality)
+    sig_fixed <- method_signatures(chronon_cardinality_fixed)
     cache$cardinality_n <- n
     graph <- compile_signature_graph(unique(c(sig_card, sig_fixed)))
     # Signatures are ordered fine -> coarse, so the edges themselves give the
@@ -169,12 +202,12 @@ chronon_cardinality_graph <- function() {
 # methods, since these are the only relationships guaranteed to be constant
 # (context-independent) and therefore safely multiplied together along a path.
 chronon_cardinality_fixed_graph <- function() {
-  sig_fixed <- method_signatures(chronon_cardinality_fixed)
-  n <- length(sig_fixed)
+  n <- method_count(chronon_cardinality_fixed)
 
   cache <- .chronon_signature_cache
   if (!identical(cache$cardinality_fixed_n, n)) {
     cache$cardinality_fixed_n <- n
+    sig_fixed <- method_signatures(chronon_cardinality_fixed)
     cache$cardinality_fixed_graph <- compile_signature_graph(unique(sig_fixed))
   }
   cache$cardinality_fixed_graph
@@ -339,8 +372,8 @@ chronon_fixed_reachable <- function(chronon, granule) {
 # repeating the reachability check.
 chronon_nests_in_fixed_ratio <- function(chronon, granule) {
   ratio <- chronon_cardinality_fixed(
-    S7::set_props(chronon, n = 1L),
-    S7::set_props(granule, n = 1L)
+    S7::set_props(chronon, n = 1L, .check = FALSE),
+    S7::set_props(granule, n = 1L, .check = FALSE)
   )
   (ratio * granule@n) %% chronon@n == 0L
 }
@@ -656,7 +689,7 @@ S7_graph_dispatch_multi <- function(
     } else if (length(finest) && supplied_n[[finest]] <= 1) {
       supplied[[finest]]
     } else {
-      granule <- graph$classes[[node$node]](1L, calendar = start@calendar)
+      granule <- new_granule(graph$classes[[node$node]], 1L, calendar = attr(start, "calendar", exact = TRUE))
       if (start_informs) granule_inherit_props(granule, start) else granule
     }
 

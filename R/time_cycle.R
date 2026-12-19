@@ -21,23 +21,24 @@
 time_cycle <- S7::new_generic("time_cycle", "x")
 
 S7::method(time_cycle, S7::class_any) <- function(x) {
-  duration(rep(NA_integer_, length(x)), mt_unit(1L))
+  new_duration(rep(NA_integer_, length(x)), new_granule(mt_unit))
 }
 
 S7::method(time_cycle, class_mixtime) <- function(x) {
-  x@x <- lapply(x@x, function(x) time_cycle(x)@x[[1L]])
+  # Each part keeps its length, so the vecvec layout stays valid unchecked.
+  S7::prop(x, "x", check = FALSE) <- lapply(x@x, function(x) time_cycle(x)@x[[1L]])
   x
 }
 
 S7::method(time_cycle, mt_time) <- function(x) {
   if (is.null(attr(x, "cycle"))) {
-    return(duration(NA_real_, mt_unit(1L)))
+    return(new_duration(NA_real_, new_granule(mt_unit)))
   }
   
-  duration(rep(1L, length(x)), attr(x, "cycle"))
+  new_duration(rep(1L, length(x)), attr(x, "cycle"))
 }
 
 # {hms} time class
 S7::method(time_cycle, S7::new_S3_class("hms")) <- function(x) {
-  duration(rep(1L, length(x)), chronon = cal_gregorian$day(1L))
+  new_duration(rep(1L, length(x)), chronon = new_granule(cal_gregorian$day))
 }

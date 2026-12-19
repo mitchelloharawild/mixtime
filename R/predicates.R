@@ -94,7 +94,7 @@ method(time_is_determinate_at, class_any) <- function(x, granule, ...) {
 }
 method(time_is_determinate_at, mt_time) <- function(x, granule, ...) {
   # Coerce a bare granule generator (e.g. cal_gregorian$month) into a unit.
-  if (!S7_inherits(granule, mt_unit)) granule <- granule(1L)
+  if (!inherits(granule, "mixtime::mt_unit")) granule <- granule(1L)
 
   ok <- chronon_is_determinate_at(
     attr(x, "chronon"), granule, discrete = is.integer(vec_data(x))
@@ -175,7 +175,7 @@ method(time_is_complete_at, class_any) <- function(x, granule, ...) {
 }
 method(time_is_complete_at, mt_time) <- function(x, granule, ...) {
   # Coerce a bare granule generator (e.g. cal_gregorian$year) into a unit.
-  if (!S7_inherits(granule, mt_unit)) granule <- granule(1L)
+  if (!inherits(granule, "mixtime::mt_unit")) granule <- granule(1L)
   chronon <- attr(x, "chronon")
   granule <- granule_inherit_props(granule, chronon)
 

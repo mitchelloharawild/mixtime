@@ -1,6 +1,23 @@
 # mixtime (development version)
 
+## Bug fixes
+
 * Fixed `chronon_divmod()` remainders across variable-length calendar units (#110).
+
+## Improvements
+
+* Operations on short mixtime vectors are much faster, which matters when
+  they are repeated many times (e.g. per series in feature extraction, per
+  group, or formatting single values). The fixed cost of each call is lower:
+  converting a single yearmonth or Date with `as_mixtime()` is about 6x
+  faster, `c()` of two mixtimes about 5x faster, `format()` of a single value
+  about 4x faster, and `cyclical_time()` about 3-7x faster. mixtime now
+  requires vecvec (>= 2.0.0.9000).
+
+## Bug fixes
+
+* The `loc()` helper of `time_format()` no longer fails for chronons without
+  a location.
 
 # mixtime 0.5.2
 

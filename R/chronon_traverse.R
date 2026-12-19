@@ -118,7 +118,7 @@ chronon_traverse <- function(
   direction = c("coarser", "finer"),
   graph = c("fixed", "cardinality")
 ) {
-  if (!S7_inherits(x, mt_unit)) {
+  if (!inherits(x, "mixtime::mt_unit")) {
     cli::cli_abort(
       "{.arg x} must be a time granule (e.g. {.code cal_gregorian$month(1L)}), not {.obj_type_friendly {x}}."
     )
@@ -162,7 +162,7 @@ chronon_traverse <- function(
   node_granule <- function(i) {
     # The node's class has an arbitrary default calendar (see
     # compile_signature_graph()), so start without one and inherit `x`'s.
-    granule_inherit_props(graph$classes[[i]](1L, calendar = NULL), x)
+    granule_inherit_props(new_granule(graph$classes[[i]], 1L, calendar = NULL), x)
   }
 
   # `.f` gets only the adjacent pair, not `x`: the caller already has `x` (and

@@ -462,7 +462,7 @@ time_parse_compose <- function(compiled, text_cols, discrete) {
   specs <- compiled$specs
   if (compiled$kind == "duration") {
     spec <- specs[[1L]]
-    return(mt_duration(spec$decode(text_cols[[1L]], discrete = discrete), chronon = spec$chronon))
+    return(new_mt_time(class = mt_duration, spec$decode(text_cols[[1L]], discrete = discrete), chronon = spec$chronon))
   }
   chain_order <- compiled$chain_order
   comps <- lapply(seq_along(chain_order), function(pos) {
@@ -482,7 +482,7 @@ time_parse_compose <- function(compiled, text_cols, discrete) {
 time_parse_na <- function(compiled, discrete, k) {
   if (compiled$kind == "duration") {
     na <- if (discrete) NA_integer_ else NA_real_
-    return(mt_duration(rep(na, k), chronon = compiled$specs[[1L]]$chronon))
+    return(new_mt_time(class = mt_duration, rep(na, k), chronon = compiled$specs[[1L]]$chronon))
   }
   cycle <- compiled$cycle
   chain <- compiled$chain
@@ -497,7 +497,7 @@ time_parse_na <- function(compiled, discrete, k) {
 # the caller-requested chronon/cycle, filling in whichever of its properties
 # (tz, lat/lon, ...) were left unset.
 time_parse_recast <- function(x, chronon, cycle, discrete) {
-  if (S7::S7_inherits(x, mt_duration)) {
+  if (inherits(x, "mixtime::mt_duration")) {
     if (!is.null(cycle)) {
       cli::cli_abort("{.arg cycle} can't be used when parsing a {.fn dur} format.", call = NULL)
     }
@@ -515,13 +515,13 @@ time_parse_recast <- function(x, chronon, cycle, discrete) {
       data <- as.numeric(data) * chronon_cardinality(chronon, from)
       if (discrete) data <- as.integer(data)
     }
-    return(mt_cyclical_free(data, chronon = chronon, cycle = cycle))
+    return(new_mt_time(class = mt_cyclical_free, data, chronon = chronon, cycle = cycle))
   }
 
   # A tz-naive parse has no absolute instant to convert from - reinterpret it
   # as local wall-clock time in the target tz before any granule conversion.
   if (
-    S7::S7_inherits(from, mt_tz_unit) && S7::S7_inherits(chronon, mt_tz_unit) &&
+    inherits(from, "mixtime::mt_tz_unit") && inherits(chronon, "mixtime::mt_tz_unit") &&
       is.na(tz_name(from)) && !is.na(tz_name(chronon))
   ) {
     from <- granule_inherit_props(from, mt_tz_unit(tz = tz_name(chronon)))
@@ -539,7 +539,7 @@ time_parse_recast <- function(x, chronon, cycle, discrete) {
     data <- chronon_convert_impl(data, from, chronon, discrete)
   }
 
-  mt_linear(data, chronon = chronon)
+  new_mt_time(class = mt_linear, data, chronon = chronon)
 }
 
 # Parse spec for a `{dur(granule)}` token: a number with an optional unit name.

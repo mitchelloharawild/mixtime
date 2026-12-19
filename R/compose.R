@@ -169,7 +169,7 @@ time_compose <- function(
 # Already-tagged mixtime input passes through (reduced to this convention);
 # a `spec ~ value` formula is evaluated and tagged.
 compose_tag <- function(x, calendar) {
-  if (S7_inherits(x, class_mixtime)) {
+  if (inherits(x, "mixtime::mixtime")) {
     if (length(x@x) != 1L) {
       cli::cli_abort(
         c(
@@ -186,7 +186,7 @@ compose_tag <- function(x, calendar) {
   # the context-blind chronon_divmod() graph works on. Time zone aware times
   # store absolute (UTC based) counts, so they're read as local labels here and
   # resolved back to absolute time once composed (see compose_from_local()).
-  if (S7_inherits(x, mt_linear)) {
+  if (inherits(x, "mixtime::mt_linear")) {
     chronon <- attr(x, "chronon")
     stored <- vec_data(x)
     return(list(
@@ -197,7 +197,7 @@ compose_tag <- function(x, calendar) {
       absolute = if (!chronon_is_local(chronon)) stored
     ))
   }
-  if (S7_inherits(x, mt_cyclical)) {
+  if (inherits(x, "mixtime::mt_cyclical")) {
     chronon <- attr(x, "chronon")
     cycle <- attr(x, "cycle")
     # A real mt_cyclical stores the same absolute, epoch-relative count as the
@@ -211,7 +211,7 @@ compose_tag <- function(x, calendar) {
     )$mod
     return(list(chronon = chronon, cycle = cycle, value = offset))
   }
-  if (S7_inherits(x, mt_cyclical_free)) {
+  if (inherits(x, "mixtime::mt_cyclical_free")) {
     # Already a bare within-cycle offset - pass through, no chronon_divmod().
     return(list(chronon = attr(x, "chronon"), cycle = attr(x, "cycle"), value = vec_data(x)))
   }
@@ -501,11 +501,11 @@ compose_recompose <- function(chain, discrete, cycle = NULL, strict = TRUE) {
     }
   }
   if (is.null(cycle)) {
-    mt_linear(running_count, chronon = running_chronon)
+    new_mt_time(class = mt_linear, running_count, chronon = running_chronon)
   } else {
     # No lin() - an underspecified position (mt_cyclical_free), not
     # mt_cyclical. Its constructor drops any time zone.
-    mt_cyclical_free(running_count, chronon = running_chronon, cycle = cycle)
+    new_mt_time(class = mt_cyclical_free, running_count, chronon = running_chronon, cycle = cycle)
   }
 }
 
@@ -547,7 +547,7 @@ compose_from_local <- function(
   offset
 ) {
   chronon <- attr(x, "chronon")
-  if (!S7_inherits(chronon, mt_tz_unit) || chronon_is_local(chronon)) {
+  if (!inherits(chronon, "mixtime::mt_tz_unit") || chronon_is_local(chronon)) {
     if (!is.null(offset)) {
       cli::cli_abort(
         c(
@@ -624,10 +624,10 @@ compose_from_local <- function(
   if (discrete && all(is.na(value) | is.finite(value))) {
     value <- as.integer(value)
   }
-  if (S7_inherits(x, mt_cyclical)) {
-    mt_cyclical(value, chronon = chronon, cycle = attr(x, "cycle"))
+  if (inherits(x, "mixtime::mt_cyclical")) {
+    new_mt_time(class = mt_cyclical, value, chronon = chronon, cycle = attr(x, "cycle"))
   } else {
-    mt_linear(value, chronon = chronon)
+    new_mt_time(class = mt_linear, value, chronon = chronon)
   }
 }
 
@@ -673,7 +673,7 @@ compose_offset <- function(offset, n, chronon, ch) {
     # An offset is a length of time, whatever time zone its unit has (e.g. the
     # seconds of tz_offset())
     unit <- chronon_glb(offset)
-    if (S7_inherits(unit, mt_tz_unit)) unit@tz <- NA_character_
+    if (inherits(unit, "mixtime::mt_tz_unit")) unit@tz <- NA_character_
     second <- cal_gregorian$second(1L)
     seconds <- if (chronon_cardinality_is_fixed(second, unit)) {
       as.numeric(chronon_cardinality(second, unit))

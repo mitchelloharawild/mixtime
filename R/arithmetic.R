@@ -175,7 +175,7 @@ duration_combine <- function(e1, e2, op) {
   if (identical(op, `/`)) {
     return(as.vector(res))
   }
-  mt_duration(res, chronon = tu)
+  new_mt_time(class = mt_duration, res, chronon = tu)
 }
 
 # --- math ---------------------------------------------------------------------
@@ -305,7 +305,7 @@ method(`-`, list(mt_time, mt_time)) <- function(e1, e2) {
   tu <- chronon_glb_impl(list(x_chronon, y_chronon))
   cx <- chronon_convert(e1, tu, discrete = FALSE)
   cy <- chronon_convert(e2, tu, discrete = FALSE)
-  mt_duration(cx - cy, chronon = tu)
+  new_mt_time(class = mt_duration, cx - cy, chronon = tu)
 }
 
 # --- relative time (linear time and durations) --------------------------------
@@ -413,13 +413,13 @@ method(time_shift, mt_time) <- function(
   if (is.character(by)) {
     by <- parse_time_unit(by)
   }
-  if (S7_inherits(by, mt_unit)) {
+  if (inherits(by, "mixtime::mt_unit")) {
     by <- duration(1L, by)
   }
   if (is_mixtime(by)) {
     by <- vecvec::unvecvec(by)
   }
-  if (!S7_inherits(by, mt_duration)) {
+  if (!inherits(by, "mixtime::mt_duration")) {
     cli::cli_abort("{.arg by} must be a time duration.")
   }
   S7_data(x) <- S7_data(x) + duration_shift(x, by, on_invalid)

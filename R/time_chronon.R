@@ -37,21 +37,22 @@
 time_chronon <- S7::new_generic("time_chronon", "x")
 
 S7::method(time_chronon, class_mixtime) <- function(x) {
-  x@x <- lapply(x@x, function(x) time_chronon(x)@x[[1L]])
+  # Each part keeps its length, so the vecvec layout stays valid unchecked.
+  S7::prop(x, "x", check = FALSE) <- lapply(x@x, function(x) time_chronon(x)@x[[1L]])
   x
 }
 
 S7::method(time_chronon, mt_time) <- function(x) {
-  duration(rep(1L, length(x)), attr(x, "chronon"))
+  new_duration(rep(1L, length(x)), attr(x, "chronon"))
 }
 
 S7::method(time_chronon, class_any) <- function(x) {
-  duration(rep(1L, length(x)), mt_unit(1L))
+  new_duration(rep(1L, length(x)), new_granule(mt_unit))
 }
 
 S7::method(time_chronon, S7::new_S3_class("Date")) <- function(x) {
   # Date is a naive chronon of days, spanning the observed interval
-  duration(
+  new_duration(
     rep(1L, length(x)),
     chronon = chronon_from_interval(
       as.numeric(x),
@@ -75,7 +76,7 @@ S7::method(time_chronon, S7::new_S3_class("POSIXt")) <- function(x) {
   # observations at local midnight are whole days across DST transitions.
   x <- as.numeric(x)
   local <- x + get_tz_offset(x, tz)
-  duration(
+  new_duration(
     rep(1L, length(x)),
     chronon = chronon_from_interval(
       local,
@@ -104,46 +105,50 @@ S7::method(time_chronon, S7::new_S3_class("POSIXt")) <- function(x) {
 # With fewer than two distinct observations there is no interval, so the
 # `fallback` unit is used (defaulting to the finest candidate unit).
 chronon_from_interval <- function(x, units, sizes, ..., fallback = units[[length(units)]]) {
+  # Units with further properties (e.g. a `tz`) are validated by their
+  # constructor; plain units are built directly.
+  unit <- if (...length() == 0L) new_granule else function(u) u(1L, ...)
+
   x <- unique(x[is.finite(x)])
-  if (length(x) < 2L) return(fallback(1L, ...))
+  if (length(x) < 2L) return(unit(fallback))
 
   for (i in seq_along(units)) {
     v <- x / sizes[[i]]
     if (any(abs(v - round(v)) > 1e-6)) next
 
     v <- round(v)
-    chronon <- units[[i]](1L, ...)
+    chronon <- unit(units[[i]])
     n <- Reduce(gcd, abs(diff(sort(v))))
     if (n > 1L && all(v %% n == 0)) {
       chronon@n <- chronon@n * n
     }
     return(chronon)
   }
-  fallback(1L, ...)
+  unit(fallback)
 }
 
 # {tsibble} time classes
 S7::method(time_chronon, S7::new_S3_class("yearquarter")) <- function(x) {
-  duration(rep(1L, length(x)), chronon = cal_gregorian$quarter(1L))
+  new_duration(rep(1L, length(x)), chronon = new_granule(cal_gregorian$quarter))
 }
 S7::method(time_chronon, S7::new_S3_class("yearmonth")) <- function(x) {
-  duration(rep(1L, length(x)), chronon = cal_gregorian$month(1L))
+  new_duration(rep(1L, length(x)), chronon = new_granule(cal_gregorian$month))
 }
 S7::method(time_chronon, S7::new_S3_class("yearweek")) <- function(x) {
-  duration(rep(1L, length(x)), chronon = cal_isoweek$week(1L))
+  new_duration(rep(1L, length(x)), chronon = new_granule(cal_isoweek$week))
 }
 
 # {zoo} time classes
 S7::method(time_chronon, S7::new_S3_class("yearqtr")) <- function(x) {
-  duration(rep(1L, length(x)), chronon = cal_gregorian$quarter(1L))
+  new_duration(rep(1L, length(x)), chronon = new_granule(cal_gregorian$quarter))
 }
 S7::method(time_chronon, S7::new_S3_class("yearmon")) <- function(x) {
-  duration(rep(1L, length(x)), chronon = cal_gregorian$month(1L))
+  new_duration(rep(1L, length(x)), chronon = new_granule(cal_gregorian$month))
 }
 
 # {hms} time class
 S7::method(time_chronon, S7::new_S3_class("hms")) <- function(x) {
-  duration(rep(1L, length(x)), chronon = cal_gregorian$second(1L))
+  new_duration(rep(1L, length(x)), chronon = new_granule(cal_gregorian$second))
 }
 
 # {lubridate::Period} time class
@@ -162,5 +167,5 @@ S7::method(time_chronon, new_S4_class("Period", package = "lubridate")) <- funct
     minute = cal_gregorian$minute(1L),
     second = cal_gregorian$second(1L)
   )
-  duration(rep(1L, length(x)), chronon = chronon)
+  new_duration(rep(1L, length(x)), chronon = chronon)
 }
