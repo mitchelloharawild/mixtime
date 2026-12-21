@@ -48,6 +48,9 @@
 * Added `time_gaps()` to find the gaps in a time vector, and `time_is_ordered()`
   to check that it is strictly increasing.
 
+* `chronon_cardinality()` includes time zone transitions when `at` is a time
+  point (e.g. a day has 23 hours when daylight saving starts).
+
 ## Bug fixes
 
 * `mixtime()` keeps durations as durations, rather than reading them as time
@@ -110,6 +113,9 @@
 
   As a result, the stored values of such time points can differ from earlier
   versions after these changes (e.g. days in `"Pacific/Apia"` after 2011).
+
+* `chronon_cardinality()` with a time point `at` now uses the correct time when
+  `x` is the coarser unit (e.g. a day is 1/29 of February 2024).
 
 # mixtime 0.5.2
 

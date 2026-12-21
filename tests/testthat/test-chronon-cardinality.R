@@ -201,3 +201,63 @@ test_that("chronon_cardinality() errors for units that don't nest", {
     "Neither unit is finer than the other"
   )
 })
+
+test_that("chronon_cardinality() includes time zone transitions at a time point", {
+  greg <- cal_gregorian
+  ny <- date(c("2024-03-10", "2024-11-03", "2024-06-01"), tz = "America/New_York")
+  day <- greg$day(1L)
+
+  expect_equal(chronon_cardinality(greg$hour(1L), at = ny), c(23, 25, 24))
+  expect_equal(chronon_cardinality(greg$hour(2L), at = ny), c(11.5, 12.5, 12))
+  expect_equal(chronon_cardinality(greg$minute(1L), day, at = ny), c(23, 25, 24) * 60)
+  expect_equal(chronon_cardinality(greg$second(1L), day, at = ny), c(23, 25, 24) * 3600)
+  expect_identical(
+    chronon_cardinality(greg$millisecond(1L), day, at = ny),
+    c(23, 25, 24) * 3600000
+  )
+  expect_equal(chronon_cardinality(greg$hour(1L), greg$month(1L), at = ny), c(743, 721, 720))
+  expect_equal(chronon_cardinality(day, greg$month(1L), at = ny), c(31, 30, 30))
+  expect_equal(chronon_cardinality(greg$month(1L), greg$year(1L), at = ny), c(12, 12, 12))
+  expect_equal(chronon_cardinality(day, greg$hour(1L), at = ny), 1 / c(23, 25, 24))
+
+  # A half hour transition
+  lord_howe <- date(c("2024-10-06", "2024-04-07"), tz = "Australia/Lord_Howe")
+  expect_equal(chronon_cardinality(greg$hour(1L), at = lord_howe), c(23.5, 24.5))
+
+  # The time zone of `y` is used over that of `at`
+  expect_equal(
+    chronon_cardinality(
+      greg$hour(1L), greg$day(1L, tz = "America/New_York"),
+      at = datetime("2024-03-10 12:00:00", tz = "UTC")
+    ),
+    23
+  )
+
+  # Each time point is measured in its own time zone
+  expect_equal(chronon_cardinality(greg$hour(1L), day, at = c(ny, lord_howe)), c(23, 25, 24, 23.5, 24.5))
+})
+
+test_that("chronon_cardinality() ignores transitions without a zoned time point", {
+  hour <- cal_gregorian$hour(1L)
+  day <- cal_gregorian$day(1L, tz = "America/New_York")
+  transition <- as.integer(as.Date("2024-03-10"))
+  expect_equal(chronon_cardinality(hour, day), 24)
+  expect_equal(chronon_cardinality(hour, day, at = transition), 24)
+  expect_equal(chronon_cardinality(hour, at = as.Date("2024-03-10")), 24)
+  expect_equal(chronon_cardinality(hour, at = date("2024-03-10", tz = "UTC")), 24)
+})
+
+test_that("chronon_cardinality() measures a coarser `x` at the time point", {
+  expect_equal(
+    chronon_cardinality(cal_gregorian$month(1L), at = as.Date(c("2024-02-10", "2023-02-10", NA))),
+    1 / c(29, 28, NA)
+  )
+})
+
+test_that("chronon_cardinality() gives one value for each time point", {
+  hour <- cal_gregorian$hour(1L)
+  expect_equal(chronon_cardinality(hour, at = as.Date(c("2024-03-10", "2024-03-11"))), c(24, 24))
+  expect_equal(chronon_cardinality(hour, cal_gregorian$day(1L), at = date(character())), double())
+  zoned <- date(c("2024-03-10", NA), tz = "America/New_York")
+  expect_equal(chronon_cardinality(hour, at = zoned), c(23, NA))
+})

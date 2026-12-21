@@ -9,13 +9,15 @@
 #' 
 #' @param x The finer time granule (e.g. `cal_gregorian$month(1L)`)
 #' @param y The coarser time granule (e.g. `cal_gregorian$year(1L)`)
-#' @param at Optional time point for context-dependent cardinality. Either a
-#' time point (e.g. a `yearmonth()` or `Date`), which is converted to the `y`
-#' chronon containing it, or the number of `y` chronons since the epoch. If `y`
-#' is omitted, the chronon of `at` is used.
+#' @param at Optional time point for context-dependent cardinality (e.g. a
+#' `yearmonth()`, `date()` or `Date`), which is measured in the `y` chronon
+#' containing it. If `y` is omitted, the chronon of `at` is used. Calendar
+#' methods instead receive the number of `y` chronons since the epoch, which
+#' has no time zone.
 #' @param ... Additional arguments for methods.
 #'
-#' @return Numeric describing how many `x` time granules fit into `y` at time `at`.
+#' @return Numeric describing how many `x` time granules fit into `y` at time `at`,
+#'   with one value for each time point in `at`.
 #' 
 #' @details
 #' 
@@ -30,6 +32,10 @@
 #' calendar systems (e.g., Gregorian calendar days to Chinese calendar days),
 #' then that method can be used to convert times at any granularity between the
 #' two systems.
+#' 
+#' The time zone of `at` is used if `y` doesn't have one, so that daylight saving
+#' and other changes of UTC offset are included in the result. Units shorter
+#' than a day are counted by the time that elapses.
 #' 
 #' @examples
 #' # There are 12 months in a year
@@ -58,19 +64,55 @@
 #' chronon_cardinality(
 #'   cal_gregorian$day(1L), at = yearmonth(as.Date("2024-02-01"))
 #' )
+#' 
+#' # There are 23 hours in the day that daylight saving starts
+#' chronon_cardinality(
+#'   cal_gregorian$hour(1L), at = date("2024-03-10", tz = "America/New_York")
+#' )
 #'
 #' @export
 chronon_cardinality <- S7::new_generic(
   "chronon_cardinality", c("x", "y"), 
   function(x, y = chronon_glb(at), at = NULL, ...) {
-    # Convert time points to the `y` chronon containing them
+    # Time points are measured in their context, numbers by the calendar alone
     if (is.object(at) && (inherits(at, c("Date", "POSIXt")) ||
         inherits(at, "mixtime::mt_linear") || inherits(at, "mixtime::mixtime"))) {
-      at <- chronon_convert(at, y, discrete = TRUE, allow_indeterminate = FALSE)
+      return(chronon_cardinality_at(x, y, at, ...))
     }
     S7::S7_dispatch()
   }
 )
+
+# Cardinality at time points `at`, including any changes in the context of `y`
+# (e.g. a day has 23 hours when daylight saving starts).
+chronon_cardinality_at <- function(x, y, at, ...) {
+  if (inherits(at, "mixtime::mixtime")) {
+    n <- vecvec::vecvec_apply(at, function(at) chronon_cardinality_at(x, y, at, ...))
+    return(vecvec::unvecvec(n, ptype = double()))
+  }
+
+  # A coarser `x` is measured where `at` falls in `x`
+  if (S7_class_id(x) != S7_class_id(y) &&
+      chronon_graph_reachable(chronon_cardinality_graph(), y, x)) {
+    return(1 / chronon_cardinality_at(y, x, at, ...))
+  }
+
+  y <- granule_inherit_props(y, chronon_glb(at))
+  i <- floor_ulp(chronon_convert(at, y, allow_indeterminate = FALSE))
+  n <- chronon_cardinality(x, y, at = i, ...)
+  if (chronon_is_local(y)) {
+    return(rep_len(n, length(i)))
+  }
+
+  start <- chronon_to_utc(y, i)
+  end <- chronon_to_utc(y, i + 1)
+  if (chronon_shift_is_exact(y, x)) {
+    return((end - start) * chronon_cardinality(x, tu_utc_second()))
+  }
+  unit <- S7::set_props(chronon_in_context(x, y), n = 1L)
+  (chronon_from_utc(unit, end, discrete = TRUE) -
+    chronon_from_utc(unit, start, discrete = TRUE)) / x@n
+}
 
 #' Fixed cardinality between time granules
 #'
