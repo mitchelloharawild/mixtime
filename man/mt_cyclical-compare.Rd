@@ -19,8 +19,11 @@
 }
 \arguments{
 \item{e1, e2}{\code{mt_cyclical} vectors sharing a cycle (or values castable to one,
-such as plain numeric vectors in the other operand's chronon, read from
-its epoch as \code{\link[=mixtime]{mixtime()}} reads them).}
+such as strings). Plain numeric vectors are positions within the cycle, as
+displayed and as \code{\link[=cyclical_time]{cyclical_time()}} reads them, so \code{month_of_year(x) == 4}
+compares with April and \code{day_of_week(x) >= 6} with Saturday. Positions
+outside of the cycle are missing. Whole numbers are discrete when compared
+with discrete time.}
 }
 \value{
 A logical vector.
@@ -54,4 +57,10 @@ just adjacency - see \link{mt_linear-compare} for why this includes adjacency)
 As for \code{mt_linear}, this is not a total order when chronons differ. Ordering
 follows the position within the cycle (so \code{Mon < Wed}); the cycle's wrap-around
 is not treated as circular.
+}
+\examples{
+x <- yearmonth("2020 Jan") + 0:11
+x[month_of_year(x) == 4]
+x[month_of_year(x) <= month_of_year(yearmonth("1999 Mar"))]
+
 }

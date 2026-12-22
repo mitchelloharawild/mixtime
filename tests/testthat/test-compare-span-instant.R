@@ -26,19 +26,11 @@ test_that("comparing a span with an instant at its start warns", {
 
 test_that("the span/instant hint rewrites the code used for the instant", {
   x <- year(2015L)
-  myvar <- 2015
   mv <- year(2015)
 
-  wday <- day_of_week(date("2020-01-15"))
-  expect_match(span_instant_hint(user_code(wday == 2026)), "use `2026L` instead of `2026`", fixed = TRUE)
-  expect_match(span_instant_hint(user_code(wday == -1)), "use `-1L` instead of `-1`", fixed = TRUE)
   expect_match(
     span_instant_hint(user_code(year(2015) != x)),
     "use `year(2015L)` instead of `year(2015)`", fixed = TRUE
-  )
-  expect_match(
-    span_instant_hint(user_code(wday == myvar)),
-    "use `as.integer(myvar)` instead of `myvar`", fixed = TRUE
   )
   expect_match(
     span_instant_hint(user_code(x == mv)),

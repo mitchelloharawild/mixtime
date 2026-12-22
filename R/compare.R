@@ -68,7 +68,6 @@ linear_compare <- function(op, e1, e2) {
       op,
       if (x_discrete) yv else xv,
       side = if (x_discrete) 2L else 1L,
-      is_time = TRUE,
       rewrap = "linear_time"
     )
   }
@@ -102,7 +101,7 @@ linear_compare <- function(op, e1, e2) {
 # hint at the fix, rewritten from the code used for the instant's operand where
 # possible. Measures against the instant's start are unaffected, as that is
 # where the span starts too.
-warn_span_instant <- function(op, instant, side, is_time, rewrap = NULL) {
+warn_span_instant <- function(op, instant, side, rewrap = NULL) {
   # `a <= b` compares both ends, `a > b` uses the end of `b` and `a < b` the end
   # of `a`, while `a >= b` only compares starts (see `mt_linear-compare`).
   ambiguous <- c("==", "!=", "<=", if (side == 2L) ">" else "<")
@@ -121,7 +120,7 @@ warn_span_instant <- function(op, instant, side, is_time, rewrap = NULL) {
   }
 
   expr <- if (!is.null(dispatch)) compare_operand_expr(dispatch, side)
-  fix <- if (!is.null(expr)) span_operand_fix(expr, is_time, rewrap)
+  fix <- if (!is.null(expr)) span_operand_fix(expr, rewrap)
   hint <- if (is.null(fix)) {
     "To compare spans, create both from integers (e.g. {.code year(2015L)} rather than {.code year(2015)})."
   } else {
@@ -184,21 +183,17 @@ is_plain_code <- function(expr) {
 }
 
 # Rewrite an instant's code into code for the span it starts:
-# * a numeric literal becomes an integer literal (`2026` -> `2026L`)
 # * a call with a numeric literal first argument has it made integer
 #   (`year(2015)` -> `year(2015L)`)
 # * a call setting `discrete` gets the general hint, as an integer first
 #   argument needn't make it discrete
-# * a plain numeric operand is truncated (`myvar` -> `as.integer(myvar)`)
 # * any other time is made discrete with `rewrap` (`linear_time(myvar, discrete = TRUE)`)
-span_operand_fix <- function(expr, is_time, rewrap) {
-  if (is_double_literal(expr)) return(as_integer_literal(expr))
+span_operand_fix <- function(expr, rewrap) {
   if (is.call(expr) && "discrete" %in% names(expr)) return(NULL)
   if (is.call(expr) && length(expr) >= 2L && is_double_literal(expr[[2L]])) {
     expr[[2L]] <- as_integer_literal(expr[[2L]])
     return(expr)
   }
-  if (!is_time) return(call("as.integer", expr))
   if (!is.null(rewrap)) return(call(rewrap, expr, discrete = TRUE))
   NULL
 }
@@ -512,10 +507,18 @@ method(`>=`, list(mt_cyclical, mt_cyclical_free)) <- function(e1, e2) free_cycli
 #' is not treated as circular.
 #'
 #' @param e1,e2 `mt_cyclical` vectors sharing a cycle (or values castable to one,
-#'   such as plain numeric vectors in the other operand's chronon, read from
-#'   its epoch as [mixtime()] reads them).
+#'   such as strings). Plain numeric vectors are positions within the cycle, as
+#'   displayed and as [cyclical_time()] reads them, so `month_of_year(x) == 4`
+#'   compares with April and `day_of_week(x) >= 6` with Saturday. Positions
+#'   outside of the cycle are missing. Whole numbers are discrete when compared
+#'   with discrete time.
 #'
 #' @return A logical vector.
+#'
+#' @examples
+#' x <- yearmonth("2020 Jan") + 0:11
+#' x[month_of_year(x) == 4]
+#' x[month_of_year(x) <= month_of_year(yearmonth("1999 Mar"))]
 #'
 #' @usage
 #' \S4method{==}{mt_cyclical}(e1, e2)
@@ -543,13 +546,22 @@ cyclical_position <- function(x, chronon, cycle) {
   pos
 }
 
+# Read bare numbers as positions within `time`'s cycle, in its time domain. Whole
+# numbers compared with discrete time are discrete, as in `linear_compare()`.
+cyclical_from_position <- function(x, time) {
+  x <- if (is.integer(S7_data(time))) whole_to_integer(x) else as.double(x)
+  free_from_position(x, time)
+}
+
 # As `linear_compare()`, but positions are first reduced to their place
 # within the shared cycle before forming half-open interval endpoints.
 cyclical_compare <- function(op, e1, e2) {
-  x_time <- inherits(e1, "mixtime::mt_cyclical")
-  y_time <- inherits(e2, "mixtime::mt_cyclical")
-  if (!x_time) e1 <- vec_cast(e1, e2)
-  if (!y_time) e2 <- vec_cast(e2, e1)
+  x_number <- is_bare_numeric(e1)
+  y_number <- is_bare_numeric(e2)
+  if (x_number) e1 <- cyclical_from_position(e1, e2)
+  if (y_number) e2 <- cyclical_from_position(e2, e1)
+  if (!inherits(e1, "mixtime::mt_cyclical")) e1 <- vec_cast(e1, e2)
+  if (!inherits(e2, "mixtime::mt_cyclical")) e2 <- vec_cast(e2, e1)
 
   # A cycle is a modulus, not a unit, so differing cycles have no common cycle
   cycle <- cycle_common(e1@cycle, e2@cycle)
@@ -568,15 +580,15 @@ cyclical_compare <- function(op, e1, e2) {
     warn_span_instant(
       op,
       if (x_discrete) yv else xv,
-      side = if (x_discrete) 2L else 1L,
-      is_time = if (x_discrete) y_time else x_time
+      side = if (x_discrete) 2L else 1L
     )
   }
 
   if (identical(x_chronon, y_chronon)) {
     # No conversion needed: a shared chronon unit is always exactly 1 wide
-    x_start <- cyclical_position(xv, x_chronon, cycle)
-    y_start <- cyclical_position(yv, y_chronon, cycle)
+    # (bare numbers share the other operand's chronon, and are already positions)
+    x_start <- if (x_number) as.double(xv) else cyclical_position(xv, x_chronon, cycle)
+    y_start <- if (y_number) as.double(yv) else cyclical_position(yv, y_chronon, cycle)
     x_end <- if (x_discrete) x_start + 1 else x_start
     y_end <- if (y_discrete) y_start + 1 else y_start
   } else {
@@ -685,8 +697,8 @@ interval_relation <- function(op, e1, e2) {
 #' 
 #' @param e1,e2 `mt_linear` or `mt_cyclical` vectors sharing a mode of time
 #'   (and, for `mt_cyclical`, a cycle) - or values castable to one, such as
-#'   plain numeric vectors in the other operand's chronon, read from its epoch
-#'   as [mixtime()] reads them. `mt_duration`
+#'   plain numeric vectors in the other operand's chronon, read as described in
+#'   [mt_linear-compare] and [mt_cyclical-compare]. `mt_duration`
 #'   has no interval to compare and so is not supported.
 #'
 #' @return A logical vector.

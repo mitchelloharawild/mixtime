@@ -165,3 +165,11 @@ test_that("two equal continuous instants also satisfy %m% (documented caveat)", 
   expect_false(a %o% b)
   expect_false(a %d% b)
 })
+
+test_that("Allen relations read bare numbers as positions within the cycle", {
+  apr <- month_of_year(yearmonth("2012 Apr"))
+  expect_true(apr %m% 5L)
+  expect_true(3L %m% apr)
+  expect_false(apr %p% 5)
+  expect_true(apr %p% 6)
+})

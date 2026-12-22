@@ -144,3 +144,56 @@ test_that("continuous cyclical positions count their fraction once", {
   expect_equal(as.numeric(x), 3600.5)
   expect_true(x == time_of_day(3600.5, discrete = FALSE))
 })
+
+test_that("bare numbers are positions within the cycle of located cyclical time", {
+  x <- yearmonth("2012 Jan") + 0:11
+  d <- date("2012-01-02") + 0:6 # Monday to Sunday
+  expect_equal(format(x[month_of_year(x) == 4L]), "2012 Apr")
+  expect_equal(day_of_week(d) >= 6L, rep(c(FALSE, TRUE), c(5L, 2L)))
+
+  for (op in c("==", "!=", "<", "<=", ">", ">=")) {
+    f <- match.fun(op)
+    expected <- f(1:12, 4L)
+    expect_identical(f(month_of_year(x), 4L), expected)
+    expect_no_warning(res <- f(month_of_year(x), 4))
+    expect_identical(res, expected)
+    expect_identical(f(month_of_year(x), month_of_year(4L)), expected)
+    expect_identical(f(4L, month_of_year(x)), f(4L, 1:12))
+    expect_identical(f(4, month_of_year(x)), f(4L, 1:12))
+  }
+
+  # Recycled, element-wise and missing
+  expect_true(all(month_of_year(x) == 1:12))
+  expect_identical(month_of_year(x[4]) == c(3, 4, NA), c(FALSE, TRUE, NA))
+  # Positions outside of the cycle are missing, as for month_of_year(13L)
+  expect_identical(month_of_year(x[4]) == c(0L, 13L), c(NA, NA))
+  # A fraction is an instant within the month
+  expect_false(month_of_year(x[4]) == 4.5)
+  expect_true(month_of_year(x[4]) < 5.5)
+})
+
+test_that("bare number positions follow the labels of the chronon", {
+  # Variable length cycles
+  d <- date("2024-02-28") + 0:2
+  expect_identical(day_of_month(d) == 29, c(FALSE, TRUE, FALSE))
+  expect_identical(day_of_year(d) == 60L, c(FALSE, TRUE, FALSE))
+
+  # Positions from 0, in local time
+  h <- mixtime(as.POSIXct("2024-07-01", tz = "Australia/Melbourne") + 3600 * c(0, 5, 23))
+  hod <- cyclical_time(
+    h, chronon = cal_gregorian$hour(1L), cycle = cal_gregorian$day(1L)
+  )
+  expect_identical(hod == 5, c(FALSE, TRUE, FALSE))
+  expect_identical(hod == 0L, c(TRUE, FALSE, FALSE))
+  expect_identical(hod >= 5L, c(FALSE, TRUE, TRUE))
+
+  # Continuous time compares instants
+  t <- time_of_day(
+    as.POSIXct(c("2020-01-01 01:00:00", "2020-01-01 01:00:00.5"), tz = "UTC"),
+    discrete = FALSE
+  )
+  expect_identical(t == 3600, c(TRUE, FALSE))
+  expect_no_warning(res <- t == 3600L)
+  expect_identical(res, c(TRUE, FALSE))
+  expect_identical(t == 3600.5, c(FALSE, TRUE))
+})
