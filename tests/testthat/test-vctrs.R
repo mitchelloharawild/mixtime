@@ -125,3 +125,34 @@ test_that("mixtime read from an RDS written by another R session can be combined
   expect_no_error(out <- vctrs::vec_c(v$a, v$b))
   expect_equal(out, yearmonth(0:5))
 })
+
+test_that("time read back from a file equals new time", {
+  for (x in list(
+    yearmonth(1:3),
+    yearweek(1:3),
+    linear_time(1:3, cal_gregorian$hour(1L, tz = "Australia/Melbourne")),
+    month_of_year(yearmonth(1:3)),
+    days(1:3)
+  )) {
+    y <- unserialize(serialize(x, NULL))
+    expect_equal(vctrs::vec_match(x, y), 1:3)
+    expect_length(unique(c(x, y)), 3L)
+    expect_true(vctrs::vec_duplicate_any(c(x, y[2L])))
+  }
+})
+
+test_that("time read back from a file is combined with new time", {
+  skip_if_not_installed("vecvec", "2.1.0.9000")
+  x <- yearmonth(1:3)
+  y <- unserialize(serialize(x, NULL))
+  expect_length(c(x, y)@x, 1L)
+  expect_equal(time_gaps(c(y[1L], x[3L]))$n, 1L)
+})
+
+test_that("time of different chronons isn't equal", {
+  x <- c(year(50L), yearmonth(50L), linear_time(50L, cal_gregorian$month(3L)))
+  expect_length(unique(x), 3L)
+  utc <- linear_time(50L, cal_gregorian$hour(1L, tz = "UTC"))
+  mel <- linear_time(50L, cal_gregorian$hour(1L, tz = "Australia/Melbourne"))
+  expect_false(vctrs::vec_in(utc, mel))
+})

@@ -121,6 +121,20 @@ method(vec_proxy_order, class_mixtime) <- function(x, ...) {
   mixtime_order_proxy(x)
 }
 
+# Hash of a granule's class name and properties, which match after it is saved
+granule_hash <- function(x) {
+  props <- lapply(granule_context_props(x), function(p) {
+    if (S7_inherits(p, mt_unit)) {
+      granule_hash(p)
+    } else if (is.numeric(p)) {
+      as.double(vec_data(p))
+    } else {
+      p
+    }
+  })
+  rlang::hash(list(S7_class_id(x), props))
+}
+
 #' @importFrom vctrs vec_proxy_equal
 method(vec_proxy_equal, class_mixtime) <- function(x, ...) {
   cycle <- if (identical(time_mode(x), mt_cyclical)) check_common_cycle(x)
@@ -135,7 +149,7 @@ method(vec_proxy_equal, class_mixtime) <- function(x, ...) {
         cyclical_position(vec_data(x), attr(x, "chronon"), cycle)
       }))
     },
-    g = unvecvec(vecvec_apply(x, function(x) rep(rlang::hash(attr(x, "chronon")), length(x))))
+    g = unvecvec(vecvec_apply(x, function(x) rep(granule_hash(attr(x, "chronon")), length(x))))
   )
 }
 

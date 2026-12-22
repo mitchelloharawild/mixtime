@@ -76,6 +76,10 @@
 
 ## Bug fixes
 
+* Time read back from a file (e.g. with `readRDS()`) equals new time in
+  `unique()`, `vctrs::vec_match()` and duplicate checks. Combining them with
+  `c()` also keeps a single chronon, which requires vecvec (>= 2.1.0.9000).
+
 * Missing values combined with a mixtime take its type. They were linear time, so
   `sort(c(months(1L), NA))` was an error.
 
