@@ -64,7 +64,20 @@ S7::method(chronon_divmod, list(mt_unit, mt_unit)) <- function(from, to, x) {
   for (i in seq(length(remainder), by = -1L, length.out = length(remainder) - 1L)) {
     # any() keeps this valid for vector (and empty) `x`, not just scalars
     if (any(remainder[[i]] != 0, na.rm = TRUE)) {
-      remainder[[i-1L]] <- remainder[[i-1L]] + chronon_cardinality(path[[i-1L]], path[[i]], chronon[[i]])*remainder[[i]]
+      # Sum the cardinality of each preceding unit. Multiplying the current
+      # unit's cardinality by the count is only correct for fixed-size units.
+      prior_size <- numeric(length(remainder[[i]]))
+      for (n in seq_len(max(0, remainder[[i]], na.rm = TRUE))) {
+        idx <- which(remainder[[i]] >= n)
+        cardinality <- chronon_cardinality(
+          path[[i-1L]],
+          path[[i]],
+          chronon[[i]][idx] - n
+        )
+        prior_size[idx] <- prior_size[idx] +
+          rep(cardinality, length.out = length(idx))
+      }
+      remainder[[i-1L]] <- remainder[[i-1L]] + prior_size
     }
   }
 

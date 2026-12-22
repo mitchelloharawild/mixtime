@@ -1,5 +1,9 @@
 # mixtime (development version)
 
+## Bug fixes
+
+* Fixed `chronon_divmod()` remainders across variable-length calendar units (#110).
+
 ## Improvements
 
 * Operations on short mixtime vectors are much faster, which matters when
