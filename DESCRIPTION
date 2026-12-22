@@ -45,9 +45,9 @@ Imports:
     S7 (>= 1.0.0),
     vecvec (>= 2.0.0.9000),
     tzdb,
-    methods
+    methods,
+    stats
 Suggests: 
-    stats,
     tsibble,
     testthat,
     pillar,

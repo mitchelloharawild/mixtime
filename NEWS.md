@@ -18,6 +18,11 @@
 * `as.POSIXct()` accepts time without a time zone (e.g. `date("2020-01-01")`).
   Its local time is kept, in UTC unless `tz` is provided.
 
+* Added `mean()`, `median()`, `quantile()` and `summary()` methods for linear
+  time and durations (#15). The mean is continuous time, and discrete times are
+  weighted by the duration they span. `summary()` of a data frame or tsibble
+  containing mixtimes now works.
+
 * Added `time_domain()`, a generic which identifies whether time is discrete
   (spans) or continuous (instants), with `time_is_discrete()` and
   `time_is_continuous()`. `mixtime()`, `linear_time()`, `cyclical_time()` and

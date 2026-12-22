@@ -74,6 +74,7 @@ reference:
   contents:
   - starts_with("seq")
   - time_shift
+  - mixtime-summary
   - time_round
   - time_floor
   - time_ceiling
