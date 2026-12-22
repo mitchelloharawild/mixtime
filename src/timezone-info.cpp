@@ -276,29 +276,22 @@ writable::list get_tz_transitions(
   // std::vector<std::string> abbrev_before;
   // std::vector<std::string> abbrev_after;
   
-  const std::chrono::minutes zero{0};
-  
-  // Get info at start to find first transition
-  date::sys_info current_info = mixtime::get_sys_info(start_tp, p_time_zone);
-  date::sys_seconds next_transition = date::sys_seconds(current_info.end.time_since_epoch());
-  
+  // Walk the zone's cached periods from the one holding `start`
+  const date::sys_info& first = lookup_sys_info(start_tp, p_time_zone);
+  date::sys_seconds next_transition = first.end;
+  double prev_offset = static_cast<double>(first.offset.count());
+
   // Collect all transitions between start and end
   while (next_transition < end_tp) {
-    // Get info before and after the transition
-    date::sys_info info_before = mixtime::get_sys_info(next_transition - std::chrono::seconds{1}, p_time_zone);
-    date::sys_info info_after = mixtime::get_sys_info(next_transition, p_time_zone);
-    
-    // Store transition information
+    const date::sys_info& info_after = lookup_sys_info(next_transition, p_time_zone);
+    const double offset_after = static_cast<double>(info_after.offset.count());
+
     transition_times.push_back(mixtime::sys_time_to_posixct(next_transition));
-    offsets_before.push_back(static_cast<double>(info_before.offset.count()));
-    offsets_after.push_back(static_cast<double>(info_after.offset.count()));
-    // dst_before.push_back(info_before.save != zero);
-    // dst_after.push_back(info_after.save != zero);
-    // abbrev_before.push_back(info_before.abbrev);
-    // abbrev_after.push_back(info_after.abbrev);
-    
-    // Move to next transition using info_after
-    next_transition = date::sys_seconds(info_after.end.time_since_epoch());
+    offsets_before.push_back(prev_offset);
+    offsets_after.push_back(offset_after);
+
+    prev_offset = offset_after;
+    next_transition = info_after.end;
   }
   
   // Convert to R vectors
