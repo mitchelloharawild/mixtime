@@ -157,7 +157,8 @@ tz_unit_cache <- new.env(parent = emptyenv())
 # How `chronon` measures time, whatever its time zone: the length of its labels
 # in `seconds` (NA if they vary, e.g. months), the local start of label 0 (its
 # `origin`), roughly how long labels are (`nominal`), and whether
-# * labels are `fixed` in length, of at least a second; and
+# * labels are `fixed` in length, of at least a second;
+# * it `divides_second`, so ranks count UTC time (offsets are whole seconds); and
 # * it is `long`, over a day, so ranks are labels.
 tz_unit_info <- function(chronon) {
   attrs <- attributes(chronon)
@@ -172,6 +173,8 @@ tz_unit_info <- function(chronon) {
       origin = starts[1L],
       nominal = starts[2L] - starts[1L],
       fixed = !is.na(seconds) && seconds >= 1,
+      divides_second = !is.na(seconds) && seconds <= 1 &&
+        abs(1 / seconds - round(1 / seconds)) < 1e-9,
       long = is.na(seconds) || seconds > 86400
     )
     tz_unit_cache[[key]] <- info
@@ -286,6 +289,9 @@ method(chronon_to_utc, mt_tz_unit) <- function(chronon, x) {
     return(chronon_convert_graph(x, chronon, tu_utc_second()))
   }
   info <- tz_unit_info(chronon)
+  if (info$divides_second) {
+    return(as.double(x) * info$seconds)
+  }
   i <- floor_ulp(x)
   f <- x - i
   frac <- which(f != 0)
@@ -302,6 +308,9 @@ method(chronon_from_utc, mt_tz_unit) <- function(chronon, x, discrete = FALSE) {
   }
   x <- as.double(x)
   info <- tz_unit_info(chronon)
+  if (info$divides_second) {
+    return(if (discrete) floor_ulp(x / info$seconds) else x / info$seconds)
+  }
   p <- tz_periods(chronon, x, info)
   k <- findInterval(x, p$begin)
   k[!is.finite(x)] <- NA

@@ -10,6 +10,8 @@
   about 4x faster, and `cyclical_time()` about 3-7x faster. mixtime now
   requires vecvec (>= 2.0.0.9000).
 
+* Converting time zone aware time points to and from instants is 2-5x faster.
+
 ## Bug fixes
 
 * Adding seconds to time zone aware time points now adds real time, as minutes
