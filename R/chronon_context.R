@@ -115,7 +115,7 @@ tu_utc_second <- local({
 # Length of `unit` in seconds, or NA when it isn't fixed (e.g. a month).
 chronon_fixed_seconds <- function(unit) {
   s <- tu_utc_second()
-  if (!chronon_fixed_reachable(s, unit) && !chronon_fixed_reachable(unit, s)) {
+  if (!chronon_cardinality_is_fixed(s, unit)) {
     return(NA_real_)
   }
   chronon_cardinality(s, unit)

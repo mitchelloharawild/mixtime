@@ -784,3 +784,11 @@ test_that("continuous zoned days round trip to the same instant", {
     expect_true(all(abs(err) < 1e-6), info = day)
   }
 })
+
+test_that("seconds shift zoned times by real time across daylight saving", {
+  # The last second before daylight saving starts, and before it ends
+  s <- c(1710053999, 1730613599)
+  x <- datetime(as.POSIXct(s, tz = "America/New_York"), tz = "America/New_York")
+  expect_equal(as.numeric(as.POSIXct(x + seconds(1L))), s + 1)
+  expect_equal(as.numeric(as.POSIXct(x + seconds(3600L))), s + 3600)
+})

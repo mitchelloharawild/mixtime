@@ -12,6 +12,10 @@
 
 ## Bug fixes
 
+* Adding seconds to time zone aware time points now adds real time, as minutes
+  and hours do. Adding 1 second to 01:59:59 when daylight saving starts gives
+  03:00:00, not 01:00:00.
+
 * The `loc()` helper of `time_format()` no longer fails for chronons without
   a location.
 
