@@ -205,8 +205,11 @@ method(time_is_complete_at, mt_time) <- function(x, granule, ...) {
   grp <- unique(g)
 
   # A granule instance is complete when the distinct x chronons observed within
-  # it reach the number of x chronons that fill one granule (its cardinality).
-  expected <- chronon_cardinality(chronon, granule, at = grp)
+  # it reach the number of x chronons between its start and the next one's.
+  bounds <- floor_ulp(
+    chronon_convert_impl(c(grp, grp + 1), granule, chronon, discrete = FALSE)
+  )
+  expected <- bounds[-seq_along(grp)] - bounds[seq_along(grp)]
   observed <- vapply(
     split(pos, match(g, grp)),
     function(p) length(unique(p)),

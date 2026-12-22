@@ -144,3 +144,15 @@ test_that("missing times give NA and do not count towards completeness", {
     c(rep(TRUE, 12L), NA)
   )
 })
+
+test_that("time_is_complete_at() expects the hours that occur in a transition day", {
+  for (tz in c("America/New_York", "Australia/Lord_Howe")) {
+    for (day in c("2024-03-10", "2024-11-03", "2024-04-07", "2024-10-06", "2024-06-01")) {
+      start <- as.POSIXct(day, tz = tz)
+      end <- as.POSIXct(format(as.Date(day) + 1), tz = tz)
+      hours <- unique(linear_time(seq(start, end - 1, by = "30 min"), cal_gregorian$hour(1L)))
+      expect_true(all(time_is_complete_at(hours, cal_gregorian$day(1L))))
+      expect_false(any(time_is_complete_at(hours[-1L], cal_gregorian$day(1L))))
+    }
+  }
+})

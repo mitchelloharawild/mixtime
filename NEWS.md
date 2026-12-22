@@ -117,6 +117,10 @@
 * `chronon_cardinality()` with a time point `at` now uses the correct time when
   `x` is the coarser unit (e.g. a day is 1/29 of February 2024).
 
+* Comparisons between different time units and `time_is_complete_at()` now use
+  the real length of a day (or longer) with a time zone transition, rather than
+  assuming that every day has 24 hours.
+
 # mixtime 0.5.2
 
 ## Bug fixes

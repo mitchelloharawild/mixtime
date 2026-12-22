@@ -74,23 +74,26 @@ linear_compare <- function(op, e1, e2) {
 
   if (identical(x_chronon, y_chronon)) {
     # No conversion needed: a shared chronon unit is always exactly 1 wide
-    x_start <- as.double(xv)
-    y_start <- as.double(yv)
-    x_end <- if (x_discrete) x_start + 1 else x_start
-    y_end <- if (y_discrete) y_start + 1 else y_start
+    x <- list(as.double(xv), if (x_discrete) xv + 1 else xv)
+    y <- list(as.double(yv), if (y_discrete) yv + 1 else yv)
   } else {
-    # Convert to the common chronon before measuring each operand's width in it
+    # Convert to the common chronon, where a discrete value ends at the start of
+    # the next one
     common <- chronon_glb_impl(list(x_chronon, y_chronon))
-    x_start <- as.double(chronon_convert_impl(xv, x_chronon, common, discrete = x_discrete))
-    y_start <- as.double(chronon_convert_impl(yv, y_chronon, common, discrete = y_discrete))
-
-    x_end <- x_start
-    if (x_discrete) x_end <- x_start + chronon_cardinality(common, x_chronon, at = xv)
-    y_end <- y_start
-    if (y_discrete) y_end <- y_start + chronon_cardinality(common, y_chronon, at = yv)
+    endpoints <- function(v, chronon, discrete) {
+      if (!discrete) {
+        v <- chronon_convert_impl(v, chronon, common, discrete = FALSE)
+        return(list(v, v))
+      }
+      v <- floor_ulp(chronon_convert_impl(c(v, v + 1), chronon, common, discrete = FALSE))
+      first <- seq_len(length(v) / 2)
+      list(v[first], v[-first])
+    }
+    x <- endpoints(xv, x_chronon, x_discrete)
+    y <- endpoints(yv, y_chronon, y_discrete)
   }
 
-  interval_relation(op, list(x_start, x_end), list(y_start, y_end))
+  interval_relation(op, x, y)
 }
 
 # A span (discrete) is never equal to an instant (continuous), and ordering
