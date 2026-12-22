@@ -15,6 +15,9 @@
 * The `loc()` helper of `time_format()` no longer fails for chronons without
   a location.
 
+* Fixed the number of weeks in some ISO years given by `chronon_cardinality()`
+  (e.g. 2004 has 53 weeks, and 2008 has 52).
+
 # mixtime 0.5.2
 
 ## Bug fixes

@@ -97,9 +97,13 @@ method(chronon_cardinality, list(cal_isoweek$week, cal_isoweek$year)) <- functio
   if(x@n != 1L) {
     cli::cli_abort("The number of multi-weeks in year chronons is not yet supported.")
   }
+  # A year has 53 weeks if it ends on a Thursday, or the previous year ends on a
+  # Wednesday
+  year_end <- function(year) {
+    fmod(year + fdiv(year, 4) - fdiv(year, 100) + fdiv(year, 400), 7)
+  }
   year <- at + 1970L
-  p <- fmod(year + fdiv(year, 4) - fdiv(year, 100) + fdiv(year, 400), 7)
-  ifelse(p == 4 | (p == 3 & is_leap_year(year)), 53L, 52L)  
+  ifelse(year_end(year) == 4 | year_end(year - 1L) == 3, 53L, 52L)
 }
 
 method(chronon_cardinality_fixed, list(cal_isoweek$day, cal_isoweek$week)) <- function(x, y) {

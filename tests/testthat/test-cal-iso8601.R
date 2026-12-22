@@ -138,3 +138,13 @@ test_that("chronon_divmod from weeks to days works", {
   expect_equal(result$div %% 7, 4L)  # Check epoch alignment
   expect_equal(result$mod, 0L)
 })
+
+test_that("chronon_cardinality() gives the weeks in each ISO year", {
+  # 28 December is always in the last week of its ISO year
+  years <- 1600:2400
+  last_week <- as.integer(strftime(as.Date(paste0(years, "-12-28")), "%V"))
+  expect_equal(
+    chronon_cardinality(cal_isoweek$week(1L), cal_isoweek$year(1L), at = years - 1970L),
+    last_week
+  )
+})
