@@ -113,13 +113,21 @@ tu_utc_second <- local({
 })
 
 # Length of `unit` in seconds, or NA when it isn't fixed (e.g. a month).
-chronon_fixed_seconds <- function(unit) {
-  s <- tu_utc_second()
-  if (!chronon_cardinality_is_fixed(s, unit)) {
-    return(NA_real_)
+# The length of each unit's single granule is found once.
+chronon_fixed_seconds <- local({
+  cache <- new.env(parent = emptyenv())
+  function(unit) {
+    key <- S7_class_id(unit)
+    if (is.null(cache[[key]])) {
+      s <- tu_utc_second()
+      if (!chronon_cardinality_is_fixed(s, unit)) {
+        return(NA_real_)
+      }
+      cache[[key]] <- chronon_cardinality(s, unit) / unit@n
+    }
+    cache[[key]] * unit@n
   }
-  chronon_cardinality(s, unit)
-}
+})
 
 # `chronon` with its context replaced by `ctx`'s (where they share one).
 chronon_in_context <- function(chronon, ctx) {

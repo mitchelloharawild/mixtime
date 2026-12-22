@@ -70,17 +70,16 @@ chronon_convert_impl <- function(x, from, to, discrete) {
 # graph. Properties such as a time zone are ignored, so `x` must already be in
 # the frame the graph expects (UTC, or local wall-clock time).
 chronon_convert_graph <- function(x, from, to, discrete = FALSE) {
-  path <- S7_graph_dispatch(chronon_divmod_graph(), from, to)
-
   # Only finite values have a position to convert: NA stays NA and +/-Inf is
   # the same infinite count in any chronon.
   finite <- is.finite(x)
   y <- x[finite]
 
-  if (length(path) == 1L) {
-    # Simple direct conversion by cardinality
-    y <- y / chronon_cardinality(from, to, at = y)
+  if (S7_class_id(from) == S7_class_id(to)) {
+    # Granules of the same time unit differ only in size
+    y <- y / (to@n / from@n)
   } else {
+    path <- S7_graph_dispatch(chronon_divmod_graph(), from, to)
     # Convert along the path of time granules
     path[[1]] <- from
     path[[length(path)]] <- to
