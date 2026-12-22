@@ -8,7 +8,9 @@
 #' same way as a tsibble's interval. For example, hourly datetimes have a 1 hour
 #' chronon rather than 1 second. A multiple of a unit (e.g. 3 hours) is only
 #' used if every observation falls on a boundary of that chronon; otherwise a
-#' single unit is used so that no information is lost when converting.
+#' single unit is used so that no information is lost when converting. Datetimes
+#' with fractional seconds have a 1 second chronon, and [mixtime()] converts them
+#' to continuous time.
 #'
 #' @param x A time object (e.g., [base::Date], [base::POSIXct], [linear_time()], etc.)
 #' @param ... Additional arguments for methods.
@@ -80,9 +82,8 @@ S7::method(time_chronon, S7::new_S3_class("POSIXt")) <- function(x) {
     rep(1L, length(x)),
     chronon = chronon_from_interval(
       local,
-      units = with(cal_gregorian, list(day, hour, minute, second, millisecond)),
-      sizes = c(86400, 3600, 60, 1, 1e-3),
-      fallback = cal_gregorian$second,
+      units = with(cal_gregorian, list(day, hour, minute, second)),
+      sizes = c(86400, 3600, 60, 1),
       tz = tz
     )
   )
@@ -102,19 +103,20 @@ S7::method(time_chronon, S7::new_S3_class("POSIXt")) <- function(x) {
 # only used when every observation falls on a block boundary. Otherwise the
 # chronon is a single unit, so that the conversion never loses information.
 #
-# With fewer than two distinct observations there is no interval, so the
-# `fallback` unit is used (defaulting to the finest candidate unit).
-chronon_from_interval <- function(x, units, sizes, ..., fallback = units[[length(units)]]) {
+# The finest candidate unit is used if there is no interval (fewer than two
+# distinct observations), or the observations are more precise than it.
+chronon_from_interval <- function(x, units, sizes, ...) {
+  finest <- units[[length(units)]]
   # Units with further properties (e.g. a `tz`) are validated by their
   # constructor; plain units are built directly.
   unit <- if (...length() == 0L) new_granule else function(u) u(1L, ...)
 
   x <- unique(x[is.finite(x)])
-  if (length(x) < 2L) return(unit(fallback))
+  if (length(x) < 2L) return(unit(finest))
 
   for (i in seq_along(units)) {
     v <- x / sizes[[i]]
-    if (any(abs(v - round(v)) > 1e-6)) next
+    if (!all(is_whole_ulp(v))) next
 
     v <- round(v)
     chronon <- unit(units[[i]])
@@ -124,7 +126,7 @@ chronon_from_interval <- function(x, units, sizes, ..., fallback = units[[length
     }
     return(chronon)
   }
-  unit(fallback)
+  unit(finest)
 }
 
 # {tsibble} time classes

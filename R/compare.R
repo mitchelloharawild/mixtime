@@ -186,7 +186,7 @@ is_plain_code <- function(expr) {
 # * a call setting `discrete` gets the general hint, as an integer first
 #   argument needn't make it discrete
 # * a plain numeric operand is truncated (`myvar` -> `as.integer(myvar)`)
-# * any other time is made discrete with `rewrap` (`linear_time(myvar)`)
+# * any other time is made discrete with `rewrap` (`linear_time(myvar, discrete = TRUE)`)
 span_operand_fix <- function(expr, is_time, rewrap) {
   if (is_double_literal(expr)) return(as_integer_literal(expr))
   if (is.call(expr) && "discrete" %in% names(expr)) return(NULL)
@@ -195,7 +195,7 @@ span_operand_fix <- function(expr, is_time, rewrap) {
     return(expr)
   }
   if (!is_time) return(call("as.integer", expr))
-  if (!is.null(rewrap)) return(call(rewrap, expr))
+  if (!is.null(rewrap)) return(call(rewrap, expr, discrete = TRUE))
   NULL
 }
 
@@ -527,7 +527,7 @@ NULL
 
 # Reduce an absolute chronon count to its position within `cycle`, as format()
 # displays: the whole position from chronon_parts(), plus the fraction through
-# the chronon for a continuous (double) time model.
+# the chronon for the continuous (double) time domain.
 cyclical_position <- function(x, chronon, cycle) {
   x <- new_mt_time(class = mt_cyclical, x, chronon = chronon, cycle = cycle)
   pos <- chronon_parts(x, cyclical = list(list(chronon, cycle)))$cyclical[[1L]]

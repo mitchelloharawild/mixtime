@@ -458,7 +458,7 @@ tz_abbreviation <- function(x, tz = tz_name(x)) {
   # TODO: Handle timezone changes within chronon using [before]/[after]
   if (any(tz_given)) {
     # Evaluated at the instant each time starts (e.g. local midnight for a
-    # day), or at the time itself for a continuous time model.
+    # day), or at the time itself for the continuous time domain.
     start <- as.double(chronon_convert(x[tz_given], tu_utc_second()))
     tz_abbr[tz_given] <- get_tz_abbreviation(start, tz[tz_given])
   }

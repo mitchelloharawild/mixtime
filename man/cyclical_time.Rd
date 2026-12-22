@@ -8,7 +8,7 @@ cyclical_time(
   data,
   chronon = time_chronon(data),
   cycle = time_cycle(data),
-  discrete = TRUE,
+  discrete = !length(data) || any(time_is_discrete(data)),
   calendar = time_calendar(data)
 )
 }
@@ -19,7 +19,8 @@ cyclical_time(
 enclosing cycle), counted the way the chronon is
 displayed (e.g. \code{3} is March for months of the year, \code{0} is midnight
 for seconds of the day). Positions beyond the longest possible cycle
-(e.g. day 32 of a month) are \code{NA}.
+(e.g. day 32 of a month) are \code{NA}. Whole numbers are discrete by default,
+and any fraction makes them continuous.
 \item Character strings (parsed as dates/times)
 \item Date or POSIXct objects
 \item Other time objects
@@ -34,9 +35,10 @@ specific calendar can also be used (e.g. \code{cal_isoweek$day(1L)}).}
 that defines the period), evaluated in the context of \code{calendar}. Use
 unquoted expressions like \code{week(1L)} or \code{year(1L)}.}
 
-\item{discrete}{Logical. If \code{TRUE} (default), returns integer positions within
-the cycle (discrete time model). If \code{FALSE}, returns fractional positions
-allowing representation of fractional time chronons (continuous time model).}
+\item{discrete}{Logical. If \code{TRUE}, returns integer positions within the cycle
+(discrete time domain). If \code{FALSE}, returns fractional positions allowing
+representation of fractional time chronons (continuous time domain).
+Defaults to the domain of \code{data}, see \code{\link[=time_domain]{time_domain()}}.}
 
 \item{calendar}{Calendar system used to evaluate \code{chronon} and \code{cycle}.
 Defaults to \code{time_calendar(data)} for existing time objects. Common options

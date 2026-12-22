@@ -8,7 +8,7 @@ mixtime(
   data,
   chronon = time_chronon(data),
   cycle = time_cycle(data),
-  discrete = NULL
+  discrete = !length(data) || any(time_is_discrete(data))
 )
 }
 \arguments{
@@ -19,7 +19,7 @@ a numeric vector (e.g. seconds since epoch), or a time class (e.g. Date, POSIXct
 
 \item{cycle}{An optional time granule object representing the cycle for cyclical time. This is used to define the repeating cycle for cyclical time representations (e.g. day-of-week, month-of-year). If not provided, the mixtime will be treated as linear time.}
 
-\item{discrete}{A logical indicating whether the time values should be treated as discrete (integer) or continuous (fractional). This affects how numeric values are interpreted and how time arithmetic is performed. By default durations are unchanged, and other times are discrete.}
+\item{discrete}{A logical indicating whether the time values should be treated as discrete (integer) or continuous (fractional). This affects how numeric values are interpreted and how time arithmetic is performed. Defaults to the time domain of \code{data}, see \code{\link[=time_domain]{time_domain()}}.}
 }
 \value{
 A \code{mixtime} object representing the time values in \code{data} according to the specified \code{chronon} and \code{cycle}.
@@ -47,9 +47,9 @@ mixtime(Sys.time(), chronon = cal_gregorian$second(1L, tz = "Pacific/Honolulu"))
 mixtime(Sys.time(), chronon = cal_gregorian$second(1L, tz = "Australia/Melbourne"))
 
 # Dates (and all granularities) can have timezones
-mixtime(Sys.time(), chronon = cal_gregorian$day(1L, tz = Sys.timezone()))
-mixtime(Sys.time(), chronon = cal_gregorian$day(1L, tz = "Pacific/Honolulu"))
-mixtime(Sys.time(), chronon = cal_gregorian$day(1L, tz = "Australia/Melbourne"))
+mixtime(Sys.time(), chronon = cal_gregorian$day(1L, tz = Sys.timezone()), discrete = TRUE)
+mixtime(Sys.time(), chronon = cal_gregorian$day(1L, tz = "Pacific/Honolulu"), discrete = TRUE)
+mixtime(Sys.time(), chronon = cal_gregorian$day(1L, tz = "Australia/Melbourne"), discrete = TRUE)
 
 # Continuous time tracks progress within the chronon
 mixtime(Sys.time(), chronon = cal_gregorian$day(1L, tz = Sys.timezone()), discrete = FALSE)

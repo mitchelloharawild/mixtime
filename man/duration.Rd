@@ -7,7 +7,7 @@
 duration(
   data,
   chronon = time_chronon(data),
-  discrete = NULL,
+  discrete = !length(data) || any(time_is_discrete(data)),
   calendar = time_calendar(data)
 )
 }
@@ -22,9 +22,10 @@ in the context of \code{calendar}. Use unquoted expressions like \code{month(1L)
 \code{cal_gregorian$month(1L)}). Defaults to the time chronon of the input
 \code{data} (\code{time_chronon(data)}).}
 
-\item{discrete}{Logical. If \code{TRUE} (default), returns integer durations
-counting whole granules, rounding towards zero (discrete time model). If
-\code{FALSE}, returns fractional durations (continuous time model).}
+\item{discrete}{Logical. If \code{TRUE}, returns integer durations counting whole
+granules, rounding towards zero (discrete time domain). If \code{FALSE}, returns
+fractional durations (continuous time domain). Defaults to the domain of
+\code{data}, see \code{\link[=time_domain]{time_domain()}}.}
 
 \item{calendar}{Calendar system used to evaluate \code{chronon}. Defaults to
 \code{time_calendar(data)} for existing time objects. Common options include

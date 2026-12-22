@@ -12,6 +12,17 @@
 
 * Converting time zone aware time points to and from instants is 2-5x faster.
 
+* Added `time_domain()`, a generic which identifies whether time is discrete
+  (spans) or continuous (instants), with `time_is_discrete()` and
+  `time_is_continuous()`. `mixtime()`, `linear_time()`, `cyclical_time()` and
+  `duration()` now keep the time domain of their data by default.
+  * Datetimes with fractional seconds are continuous, which keeps their full
+    precision. They were rounded down, usually to whole seconds, or gave an
+    error. This includes `Sys.time()`.
+  * Continuous time stays continuous. It was made discrete by `mixtime()`.
+  * Use `discrete = TRUE` to convert to discrete time. Functions for specific
+    units (e.g. `datetime()` and `yearmonth()`) are still discrete by default.
+
 ## Bug fixes
 
 * `mixtime()` keeps durations as durations, rather than reading them as time

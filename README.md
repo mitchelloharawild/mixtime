@@ -44,7 +44,7 @@ or with helpers:
 
 **🕰️ Temporal semantics**
 
-- Discrete and continuous time models
+- Discrete and continuous time domains
 - Timezone support for all chronons
 - Custom granule sizes (e.g. `week(2L)` for fortnights)
 - Mixed granularity vectors for different temporal resolution over time
@@ -135,9 +135,9 @@ linear_time(demo_date, chronon = cal_gregorian$month(1L))
 #> [1] 2026 Feb
 ```
 
-Discrete time models (integer-based values) are used by default, however
-continuous time models (double-based values) can be used with
-`discrete = FALSE` to allow fractional chronons.
+The discrete time domain (integer-based values) is used for dates by
+default, however the continuous time domain (double-based values) can be
+used with `discrete = FALSE` to allow fractional chronons.
 
 ``` r
 # February 22nd is 75% through the month (in non-leap years)

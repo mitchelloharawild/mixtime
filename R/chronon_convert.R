@@ -4,8 +4,8 @@
 #' @param to The target chronon to convert to (a time granule object)
 #' @param discrete If `TRUE`, the number of target chronons since Unix epoch
 #' that `x` falls into is returned as an integer. If `FALSE`, a fractional
-#' number of target chronons is returned (analagous to time using a continuous
-#' time model).
+#' number of target chronons is returned (analagous to the continuous
+#' time domain).
 #' @param allow_indeterminate Whether to allow a conversion that is temporally
 #' indeterminate, i.e. a discrete `x` whose chronon does not nest within `to`
 #' (such as the day of a month). If `TRUE` (the default), each time point is
@@ -144,10 +144,9 @@ method(chronon_convert, S7::class_any) <- function(
 
 # A discrete time spans its whole chronon, so converting it to a chronon it
 # doesn't nest within is temporally indeterminate (e.g. the day of the week of
-# a month). Checked once from the chronons rather than element-wise; times from
-# other classes (Date, POSIXct, ...) are discrete.
+# a month). Checked once from the chronons rather than element-wise.
 check_convert_determinate <- function(x, from, to) {
-  discrete <- !inherits(x, "mixtime::mt_time") || is.integer(vec_data(x))
+  discrete <- any(time_is_discrete(x))
   if (chronon_is_determinate_at(from, to, discrete)) {
     return(invisible())
   }

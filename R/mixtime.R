@@ -22,7 +22,7 @@ new_mixtime <- function(x = mt_linear()) {
 #'  a numeric vector (e.g. seconds since epoch), or a time class (e.g. Date, POSIXct, yearmonth, etc.).
 #' @param chronon A time granule object representing the smallest indivisible time granule (chronon) for the mixtime. This is used to interpret the numeric values in `data` and to define the time resolution of the mixtime. If not provided, it will be inferred from `data`.
 #' @param cycle An optional time granule object representing the cycle for cyclical time. This is used to define the repeating cycle for cyclical time representations (e.g. day-of-week, month-of-year). If not provided, the mixtime will be treated as linear time.
-#' @param discrete A logical indicating whether the time values should be treated as discrete (integer) or continuous (fractional). This affects how numeric values are interpreted and how time arithmetic is performed. By default durations are unchanged, and other times are discrete.
+#' @param discrete A logical indicating whether the time values should be treated as discrete (integer) or continuous (fractional). This affects how numeric values are interpreted and how time arithmetic is performed. Defaults to the time domain of `data`, see [time_domain()].
 #' 
 #' @return A `mixtime` object representing the time values in `data` according to the specified `chronon` and `cycle`.
 #' 
@@ -45,9 +45,9 @@ new_mixtime <- function(x = mt_linear()) {
 #' mixtime(Sys.time(), chronon = cal_gregorian$second(1L, tz = "Australia/Melbourne"))
 #' 
 #' # Dates (and all granularities) can have timezones
-#' mixtime(Sys.time(), chronon = cal_gregorian$day(1L, tz = Sys.timezone()))
-#' mixtime(Sys.time(), chronon = cal_gregorian$day(1L, tz = "Pacific/Honolulu"))
-#' mixtime(Sys.time(), chronon = cal_gregorian$day(1L, tz = "Australia/Melbourne"))
+#' mixtime(Sys.time(), chronon = cal_gregorian$day(1L, tz = Sys.timezone()), discrete = TRUE)
+#' mixtime(Sys.time(), chronon = cal_gregorian$day(1L, tz = "Pacific/Honolulu"), discrete = TRUE)
+#' mixtime(Sys.time(), chronon = cal_gregorian$day(1L, tz = "Australia/Melbourne"), discrete = TRUE)
 #' 
 #' # Continuous time tracks progress within the chronon
 #' mixtime(Sys.time(), chronon = cal_gregorian$day(1L, tz = Sys.timezone()), discrete = FALSE)
@@ -63,7 +63,8 @@ new_mixtime <- function(x = mt_linear()) {
 #'   mixtime(now, chronon = cal_gregorian$month(1L))
 #' )
 #' @export
-mixtime <- function(data, chronon = time_chronon(data), cycle = time_cycle(data), discrete = NULL) {
+mixtime <- function(data, chronon = time_chronon(data), cycle = time_cycle(data),
+                    discrete = !length(data) || any(time_is_discrete(data))) {
   # The default chronon is derived from `data`, so it already has the data's
   # properties and doesn't need to inherit them from chronon_glb(data).
   chronon_from_data <- missing(chronon)
@@ -72,7 +73,7 @@ mixtime <- function(data, chronon = time_chronon(data), cycle = time_cycle(data)
   data <- as_duration(data)
   is_duration <- missing(cycle) && is_duration_mixtime(data)
   if (is_duration && chronon_from_data) {
-    return(duration(data, discrete = discrete))
+    return(if (missing(discrete)) data else duration(data, discrete = discrete))
   }
 
   # Handle duration-based chronon and cycle inputs
@@ -134,7 +135,6 @@ mixtime <- function(data, chronon = time_chronon(data), cycle = time_cycle(data)
   if (is_duration) {
     return(duration(data, !!chronon, discrete = discrete))
   }
-  discrete <- discrete %||% TRUE
 
   # Parse text data
   if (is.character(data)) {

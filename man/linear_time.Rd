@@ -7,7 +7,7 @@
 linear_time(
   data,
   chronon = time_chronon(data),
-  discrete = TRUE,
+  discrete = !length(data) || any(time_is_discrete(data)),
   calendar = time_calendar(data)
 )
 }
@@ -26,9 +26,10 @@ unquoted expressions like \code{month(1L)} or \code{hour(1L)}. Chronons from a
 specific calendar can also be used (e.g. \code{cal_isoweek$week(1L)}).
 Defaults to the time chronon of the input \code{data} (\code{time_chronon(data)}).}
 
-\item{discrete}{Logical. If \code{TRUE} (default), returns integer chronons since
-Unix epoch (discrete time model). If \code{FALSE}, returns fractional chronons
-allowing representation of fractional time granules (continuous time model).}
+\item{discrete}{Logical. If \code{TRUE}, returns integer chronons since Unix epoch
+(discrete time domain). If \code{FALSE}, returns fractional chronons allowing
+representation of fractional time granules (continuous time domain).
+Defaults to the domain of \code{data}, see \code{\link[=time_domain]{time_domain()}}.}
 
 \item{calendar}{Calendar system used to evaluate \code{chronon} and \code{granules}.
 Defaults to \code{time_calendar(data)} for existing time objects. Common options

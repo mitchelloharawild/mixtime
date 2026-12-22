@@ -254,7 +254,7 @@ test_that("Date/POSIXct chronons are identified from the observed interval", {
 
   # Sub-second intervals
   x <- as.POSIXct("2024-01-01", tz = "UTC") + 0.25 * (0:3)
-  expect_equal(chronon_of(x), cal_gregorian$millisecond(250, tz = "UTC"))
+  expect_equal(chronon_of(x), cal_gregorian$second(1L, tz = "UTC"))
 
   # Without an interval, the chronon is a second
   expect_equal(chronon_of(as.POSIXct("2024-01-01 01:00", tz = "UTC")), cal_gregorian$second(1L, tz = "UTC"))
@@ -270,6 +270,28 @@ test_that("Date/POSIXct chronons are identified from the observed interval", {
 
   # Without an interval, the chronon is a day
   expect_equal(chronon_of(as.Date("2024-01-01")), cal_gregorian$day(1L))
+})
+
+test_that("datetimes with fractional seconds are instants", {
+  for (tz in c("UTC", "Australia/Melbourne")) {
+    for (start in c("2020-01-01 00:00:00", "2020-01-01 05:00:00", "2020-01-01 10:30:15")) {
+      for (step in c(1e-4, 1e-3, 0.05, 0.5)) {
+        x <- as.POSIXct(start, tz = tz) + step * (0:20)
+        m <- mixtime(x)
+        expect_true(is.double(vctrs::vec_data(m@x[[1L]])))
+        expect_identical(as.numeric(as.POSIXct(m)), as.numeric(x))
+        expect_equal(as_mixtime(x), m)
+        expect_equal(linear_time(x), m)
+      }
+    }
+  }
+
+  # Also for a single time, but not when discrete time is requested
+  x <- as.POSIXct("2020-01-01 10:30:15.25", tz = "UTC")
+  expect_equal(format(mixtime(x)), "2020-01-01 10:30:15 25.0%")
+  expect_equal(format(mixtime(x, discrete = TRUE)), "2020-01-01 10:30:15")
+  expect_equal(format(datetime(x)), "2020-01-01 10:30:15")
+  expect_equal(mixtime(x, cal_gregorian$day(1L), discrete = TRUE), date(x))
 })
 
 test_that("converting discrete time to a chronon it doesn't nest within errors", {

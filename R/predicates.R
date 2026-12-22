@@ -23,6 +23,8 @@
 #'
 #' time_is_cyclical_free(month_of_year(3))
 #'
+#' @seealso [time_is_discrete()] and [time_is_continuous()] for the time domain.
+#'
 #' @name is_time
 #' @export
 time_is_linear <- S7::new_generic("time_is_linear", "x")

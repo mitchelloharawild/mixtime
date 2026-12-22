@@ -21,7 +21,7 @@
 chronon_parts <- function(x, linear = list(), cyclical = list()) {
   start_tu <- attr(x, "chronon")
 
-  # Read the time points as local wall-clock values. A continuous time model
+  # Read the time points as local wall-clock values. Continuous time
   # keeps its fractional position instead of flooring it away here, less any
   # floating-point error that would floor a whole unit away.
   x <- vec_data(x)

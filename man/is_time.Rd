@@ -45,3 +45,6 @@ time_is_duration(t)
 time_is_cyclical_free(month_of_year(3))
 
 }
+\seealso{
+\code{\link[=time_is_discrete]{time_is_discrete()}} and \code{\link[=time_is_continuous]{time_is_continuous()}} for the time domain.
+}

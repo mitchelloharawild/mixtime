@@ -20,9 +20,10 @@ time_compose(
 \item an existing linear or cyclical \code{mixtime} vector.
 }}
 
-\item{discrete}{Logical. If \code{TRUE} (default), returns integer chronons since
-Unix epoch (discrete time model). If \code{FALSE}, returns fractional chronons
-allowing representation of fractional time granules (continuous time model).}
+\item{discrete}{Logical. If \code{TRUE}, returns integer chronons since Unix epoch
+(discrete time domain). If \code{FALSE}, returns fractional chronons allowing
+representation of fractional time granules (continuous time domain).
+Defaults to the domain of \code{data}, see \code{\link[=time_domain]{time_domain()}}.}
 
 \item{calendar}{Calendar used to resolve bare granule names in \code{lin()}/
 \code{cyc()} formulas. Defaults to \link{cal_gregorian}.}

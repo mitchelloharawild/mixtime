@@ -27,7 +27,7 @@ datetime(data, discrete = TRUE, calendar = time_calendar(data), ...)
 
 \item{discrete}{If \code{TRUE}, the number of chronons since Unix epoch that
 \code{data} falls into is returned as an integer. If \code{FALSE}, a fractional number
-of chronons is returned (analagous to time using a continuous time model).}
+of chronons is returned (analagous to time using a continuous time domain).}
 
 \item{calendar}{A calendar used to evaluate the time units. Defaults to the
 calendar of the input data. Common options include \link{cal_gregorian} and

@@ -41,7 +41,7 @@ test_that("the span/instant hint rewrites the code used for the instant", {
   )
   expect_match(
     span_instant_hint(user_code(x == mv)),
-    "use `linear_time(mv)` instead of `mv`", fixed = TRUE
+    "use `linear_time(mv, discrete = TRUE)` instead of `mv`", fixed = TRUE
   )
   # evaluated in a data mask, as in dplyr::filter()
   expect_match(

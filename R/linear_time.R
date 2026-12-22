@@ -66,9 +66,10 @@ new_linear_time_fn <- function(chronon, default_calendar = cal_gregorian) {
 #'   unquoted expressions like `month(1L)` or `hour(1L)`. Chronons from a
 #'   specific calendar can also be used (e.g. `cal_isoweek$week(1L)`).
 #'   Defaults to the time chronon of the input `data` (`time_chronon(data)`).
-#' @param discrete Logical. If `TRUE` (default), returns integer chronons since
-#'   Unix epoch (discrete time model). If `FALSE`, returns fractional chronons 
-#'   allowing representation of fractional time granules (continuous time model).
+#' @param discrete Logical. If `TRUE`, returns integer chronons since Unix epoch
+#'   (discrete time domain). If `FALSE`, returns fractional chronons allowing
+#'   representation of fractional time granules (continuous time domain).
+#'   Defaults to the domain of `data`, see [time_domain()].
 #' @param calendar Calendar system used to evaluate `chronon` and `granules`.
 #'   Defaults to `time_calendar(data)` for existing time objects. Common options
 #'   include [cal_gregorian] and [cal_isoweek].
@@ -107,7 +108,8 @@ new_linear_time_fn <- function(chronon, default_calendar = cal_gregorian) {
 #' 
 #' @export
 linear_time <- function(
-  data, chronon = time_chronon(data), discrete = TRUE, 
+  data, chronon = time_chronon(data),
+  discrete = !length(data) || any(time_is_discrete(data)),
   calendar = time_calendar(data)
 ) {
   # Evaluate chronon and granules with a calendar mask
@@ -138,7 +140,7 @@ linear_time <- function(
 #' @param data A vector of time points (e.g. [base::Date], [base::POSIXt])
 #' @param discrete If `TRUE`, the number of chronons since Unix epoch that
 #' `data` falls into is returned as an integer. If `FALSE`, a fractional number
-#'  of chronons is returned (analagous to time using a continuous time model).
+#'  of chronons is returned (analagous to time using a continuous time domain).
 #' @param calendar A calendar used to evaluate the time units. Defaults to the
 #'   calendar of the input data. Common options include [cal_gregorian] and
 #'   [cal_isoweek].

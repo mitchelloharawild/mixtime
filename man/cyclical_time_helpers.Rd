@@ -27,7 +27,7 @@ week_of_year(data, discrete = TRUE, calendar = time_calendar(data), ...)
 
 \item{discrete}{If \code{TRUE}, the position within the cycle that \code{data}
 falls into is returned as an integer. If \code{FALSE}, a fractional
-position is returned (analagous to time using a continuous time model).}
+position is returned (analagous to time using a continuous time domain).}
 
 \item{calendar}{A calendar object specifying the calendar system to use.}
 

@@ -12,9 +12,10 @@
 #'  `day(1L)`. Chronons from a specific calendar can also be used (e.g.
 #'  `cal_gregorian$month(1L)`). Defaults to the time chronon of the input
 #'  `data` (`time_chronon(data)`).
-#' @param discrete Logical. If `TRUE` (default), returns integer durations
-#'   counting whole granules, rounding towards zero (discrete time model). If
-#'   `FALSE`, returns fractional durations (continuous time model).
+#' @param discrete Logical. If `TRUE`, returns integer durations counting whole
+#'   granules, rounding towards zero (discrete time domain). If `FALSE`, returns
+#'   fractional durations (continuous time domain). Defaults to the domain of
+#'   `data`, see [time_domain()].
 #' @param calendar Calendar system used to evaluate `chronon`. Defaults to
 #'   `time_calendar(data)` for existing time objects. Common options include
 #'   [cal_gregorian] and [cal_isoweek].
@@ -42,13 +43,14 @@
 #'
 #' @export
 duration <- function(
-  data, chronon = time_chronon(data), discrete = NULL,
+  data, chronon = time_chronon(data),
+  discrete = !length(data) || any(time_is_discrete(data)),
   calendar = time_calendar(data)
 ) {
   data <- as_duration(data)
   if (missing(chronon) && is_duration_mixtime(data)) {
-    # Durations keep their own chronon(s) by default
-    if (is.null(discrete)) return(data)
+    # Durations keep their own chronon(s) and domain(s) by default
+    if (missing(discrete)) return(data)
     chronon <- attr(data@x[[1L]], "chronon")
   } else {
     # Evaluate chronon and cycle with a calendar mask
@@ -74,7 +76,6 @@ duration <- function(
     }
     raw <- data@x[[1L]]
     from_chronon <- attr(raw, "chronon")
-    if (is.null(discrete)) discrete <- is.integer(vec_data(raw))
     cardinality <- tryCatch(
       chronon_cardinality(chronon, from_chronon),
       error = function(e) {

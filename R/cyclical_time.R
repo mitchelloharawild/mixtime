@@ -92,7 +92,8 @@ new_cyclical_time_fn <- function(chronon, cycle, default_calendar = cal_gregoria
 #'     enclosing cycle), counted the way the chronon is
 #'     displayed (e.g. `3` is March for months of the year, `0` is midnight
 #'     for seconds of the day). Positions beyond the longest possible cycle
-#'     (e.g. day 32 of a month) are `NA`.
+#'     (e.g. day 32 of a month) are `NA`. Whole numbers are discrete by default,
+#'     and any fraction makes them continuous.
 #'   - Character strings (parsed as dates/times)
 #'   - Date or POSIXct objects
 #'   - Other time objects
@@ -103,9 +104,10 @@ new_cyclical_time_fn <- function(chronon, cycle, default_calendar = cal_gregoria
 #' @param cycle A time granule representing the cycle (coarser time granule
 #'   that defines the period), evaluated in the context of `calendar`. Use
 #'   unquoted expressions like `week(1L)` or `year(1L)`.
-#' @param discrete Logical. If `TRUE` (default), returns integer positions within
-#'   the cycle (discrete time model). If `FALSE`, returns fractional positions 
-#'   allowing representation of fractional time chronons (continuous time model).
+#' @param discrete Logical. If `TRUE`, returns integer positions within the cycle
+#'   (discrete time domain). If `FALSE`, returns fractional positions allowing
+#'   representation of fractional time chronons (continuous time domain).
+#'   Defaults to the domain of `data`, see [time_domain()].
 #' @param calendar Calendar system used to evaluate `chronon` and `cycle`.
 #'   Defaults to `time_calendar(data)` for existing time objects. Common options
 #'   include [cal_gregorian] and [cal_isoweek].
@@ -168,8 +170,11 @@ new_cyclical_time_fn <- function(chronon, cycle, default_calendar = cal_gregoria
 #' @export
 cyclical_time <- function(
   data, chronon = time_chronon(data), cycle = time_cycle(data),
-  discrete = TRUE, calendar = time_calendar(data)
+  discrete = !length(data) || any(time_is_discrete(data)), calendar = time_calendar(data)
 ) {
+  # Whole numbered positions are discrete (e.g. 3 is March)
+  if (is_bare_numeric(data)) data <- whole_to_integer(data)
+
   # Evaluate chronon and cycle with a calendar mask
   quo_chronon <- enquo(chronon)
   quo_cycle <- enquo(cycle)
@@ -290,7 +295,7 @@ granule_key <- function(x) {
 #' @param data Another object to be coerced into the specified cyclical time.
 #' @param discrete If `TRUE`, the position within the cycle that `data` 
 #' falls into is returned as an integer. If `FALSE`, a fractional 
-#' position is returned (analagous to time using a continuous time model).
+#' position is returned (analagous to time using a continuous time domain).
 #' @param calendar A calendar object specifying the calendar system to use.
 #' @param ... Additional arguments for [cyclical_time()], such as `tz` for timezones.
 #' 
