@@ -19,6 +19,14 @@
   vectors are now converted to durations by `mixtime()`, `as_mixtime()` and
   `duration()` (#69).
 
+* `hms::hms()` times are now an underspecified time of day in `mixtime()` and
+  `as_mixtime()`, rather than a time on 1 January 1970. If any are outside of a
+  day (e.g. 25 hours), they are durations in seconds instead of wrapping around.
+  Fractional seconds are kept.
+
+* Fixed `format()` of continuous underspecified cyclical time, such as
+  `time_of_day(1.5, discrete = FALSE)`.
+
 * Fixed the position of continuous cyclical time, which counted its fraction
   twice. 01:00:00.5 is now 3600.5 seconds into the day, not 3601, which affects
   comparisons and `as.numeric()`.

@@ -283,6 +283,7 @@ S7::method(format, mt_cyclical_free) <- function(x, format = NULL, ..., attr = T
   if (n > 0L) {
     fmt_str <- format %||% paste0(
       chronon_format_cyclical(chronon, cycle),
+      if (is.double(v)) " {frac(.time)}",
       if (attr) chronon_format_attr(chronon)
     )
     calendar <- time_calendar(cycle)
@@ -356,7 +357,7 @@ free_cyclical_token_values <- function(v, own_chronon, own_cycle, specs) {
   out <- vector("list", n)
   if (n == 0L) return(out)
   scale <- chronon_cardinality(specs[[n]]$chronon, own_chronon)
-  remaining <- if (scale == 1) v else floor(round_ulp(v * scale))
+  remaining <- floor(round_ulp(v * scale))
   for (i in rev(seq_len(n))) {
     if (i == 1L) {
       out[[i]] <- remaining

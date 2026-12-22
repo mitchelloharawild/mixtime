@@ -137,8 +137,12 @@ method(as_duration, S7::new_S3_class("difftime")) <- function(x) {
   new_duration(whole_to_integer(as.numeric(x)), chronon)
 }
 
-# {hms} times are a time of day
-method(as_duration, S7::new_S3_class(c("hms", "difftime"))) <- function(x) x
+# {hms} times are a time of day, unless any are outside of a day
+method(as_duration, S7::new_S3_class(c("hms", "difftime"))) <- function(x) {
+  s <- as.numeric(x, units = "secs")
+  if (!any(s < 0 | s >= 86400, na.rm = TRUE)) return(x)
+  new_duration(whole_to_integer(s), cal_gregorian$second(1L))
+}
 
 method(as_duration, class_Period) <- function(x) {
   # Seconds are the data of a period, and its other units are attributes

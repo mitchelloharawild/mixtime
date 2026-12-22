@@ -52,7 +52,8 @@ method(time_is_duration, class_any) <- function(x) rep.int(FALSE, length(x))
 method(time_is_duration, mt_duration) <- function(x) rep.int(TRUE, length(x))
 method(time_is_duration, class_Period) <- function(x) rep.int(TRUE, length(x))
 method(time_is_duration, S7::new_S3_class("difftime")) <- function(x) rep.int(TRUE, length(x))
-method(time_is_duration, S7::new_S3_class(c("hms", "difftime"))) <- function(x) rep.int(FALSE, length(x))
+method(time_is_duration, S7::new_S3_class(c("hms", "difftime"))) <- function(x) rep.int(is_mixtime(as_duration(x)), length(x))
+method(time_is_cyclical_free, S7::new_S3_class(c("hms", "difftime"))) <- function(x) !time_is_duration(x)
 
 #' Test whether time is determinate at a granule's precision
 #'

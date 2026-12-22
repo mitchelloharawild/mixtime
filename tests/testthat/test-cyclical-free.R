@@ -314,3 +314,30 @@ test_that("base numeric consumers read mixtime as they read its time vector", {
   dfp <- data.frame(y = y, z = z, lin = as.numeric(cols$lin))
   expect_equal(unname(coef(lm(y ~ lin + z, df))), unname(coef(lm(y ~ lin + z, dfp))))
 })
+
+test_that("hms times are a time of day", {
+  skip_if_not_installed("hms")
+  x <- hms::hms(c(1, 86399, NA))
+  expect_equal(mixtime(x), time_of_day(c(1L, 86399L, NA)))
+  expect_equal(as_mixtime(x), mixtime(x))
+  expect_equal(time_of_day(x), mixtime(x))
+  expect_true(all(time_is_cyclical_free(mixtime(x))))
+  expect_equal(format(mixtime(hms::hms(3723))), "01:02:03")
+  expect_equal(mixtime(hms::hms(1.5)), time_of_day(1.5, discrete = FALSE))
+  expect_equal(length(mixtime(hms::hms())), 0L)
+})
+
+test_that("hms times outside of a day are durations", {
+  skip_if_not_installed("hms")
+  x <- hms::hms(c(3600, 86400))
+  expect_equal(mixtime(x), seconds(c(3600L, 86400L)))
+  expect_equal(as_mixtime(x), mixtime(x))
+  expect_equal(duration(x), mixtime(x))
+  expect_equal(mixtime(hms::hms(-1)), seconds(-1L))
+  expect_equal(mixtime(hms::hms(90000.5)), seconds(90000.5))
+})
+
+test_that("continuous underspecified time formats with its fraction", {
+  expect_equal(format(time_of_day(3723.5, discrete = FALSE)), "01:02:03 50.0%")
+  expect_equal(format(month_of_year(3.25, discrete = FALSE)), "Mar 25.0%")
+})
