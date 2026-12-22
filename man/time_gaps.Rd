@@ -2,24 +2,35 @@
 % Please edit documentation in R/gaps.R
 \name{time_gaps}
 \alias{time_gaps}
+\alias{time_is_ordered}
 \title{Find gaps in time}
 \usage{
 time_gaps(x, range = base::range(x))
+
+time_is_ordered(x)
 }
 \arguments{
-\item{x}{A \code{mixtime} vector of linear time. Other time classes (e.g. \code{Date})
-need to be converted first, as their chronon depends on their spacing.}
+\item{x}{A \code{mixtime} vector of linear time. For \code{time_gaps()}, other time
+classes (e.g. \code{Date}) need to be converted first, as their chronon depends
+on their spacing.}
 
 \item{range}{The first and last time points to find gaps between, with the
 same chronon as \code{x}. This must include all of \code{x}. By default, only gaps
 within \code{x} are found.}
 }
 \value{
-A data frame with a row for each gap, and columns: the first (\code{from}) and last
-(\code{to}) missing time point, and the number of missing time points (\code{n}).
+\itemize{
+\item \code{time_gaps()} returns a data frame with a row for each gap, and columns: the
+first (\code{from}) and last (\code{to}) missing time point, and the number of missing
+time points (\code{n}).
+\item \code{time_is_ordered()} returns \code{TRUE} or \code{FALSE}.
+}
 }
 \description{
-Finds the start, end and size of each gap in a time vector.
+\itemize{
+\item \code{time_gaps()} finds the start, end and size of each gap in a time vector.
+\item \code{time_is_ordered()} checks if time is strictly increasing.
+}
 }
 \details{
 A gap is one or more chronons missing between consecutive time points. For
@@ -28,6 +39,9 @@ with \code{\link[=yearweek]{yearweek()}}. Chronons are consecutive across daylig
 
 \code{time_gaps()} needs discrete time of a single chronon, which is strictly
 increasing and has no missing values.
+
+\code{time_is_ordered()} also accepts other time classes, continuous time and mixed
+chronons. Mixed chronons are ordered as described in \link{mixtime-order}.
 }
 \examples{
 x <- yearmonth("2020 Jan") + c(0L, 1L, 4L)
@@ -43,6 +57,9 @@ time_gaps(x, range = yearmonth(c("2020 Jan", "2020 Dec")))
 
 # Dates observed weekly
 time_gaps(yearweek(date("2020-01-01") + c(0L, 7L, 28L)))
+
+time_is_ordered(x)
+time_is_ordered(rev(x))
 
 }
 \seealso{

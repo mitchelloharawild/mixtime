@@ -1,9 +1,11 @@
 #' Find gaps in time
 #'
-#' Finds the start, end and size of each gap in a time vector.
+#' * `time_gaps()` finds the start, end and size of each gap in a time vector.
+#' * `time_is_ordered()` checks if time is strictly increasing.
 #'
-#' @param x A `mixtime` vector of linear time. Other time classes (e.g. `Date`)
-#'   need to be converted first, as their chronon depends on their spacing.
+#' @param x A `mixtime` vector of linear time. For `time_gaps()`, other time
+#'   classes (e.g. `Date`) need to be converted first, as their chronon depends
+#'   on their spacing.
 #' @param range The first and last time points to find gaps between, with the
 #'   same chronon as `x`. This must include all of `x`. By default, only gaps
 #'   within `x` are found.
@@ -16,9 +18,14 @@
 #' `time_gaps()` needs discrete time of a single chronon, which is strictly
 #' increasing and has no missing values.
 #'
+#' `time_is_ordered()` also accepts other time classes, continuous time and mixed
+#' chronons. Mixed chronons are ordered as described in [mixtime-order].
+#'
 #' @return
-#' A data frame with a row for each gap, and columns: the first (`from`) and last
-#' (`to`) missing time point, and the number of missing time points (`n`).
+#' * `time_gaps()` returns a data frame with a row for each gap, and columns: the
+#'   first (`from`) and last (`to`) missing time point, and the number of missing
+#'   time points (`n`).
+#' * `time_is_ordered()` returns `TRUE` or `FALSE`.
 #'
 #' @seealso [time_is_complete_at()] to find incomplete granules, such as years
 #'   with missing months.
@@ -37,6 +44,9 @@
 #'
 #' # Dates observed weekly
 #' time_gaps(yearweek(date("2020-01-01") + c(0L, 7L, 28L)))
+#'
+#' time_is_ordered(x)
+#' time_is_ordered(rev(x))
 #'
 #' @export
 time_gaps <- function(x, range = base::range(x)) {
@@ -87,6 +97,17 @@ time_gaps <- function(x, range = base::range(x)) {
     to = new_mixtime(vec_restore(as.integer(n[i + 1L] - 1), limits$ptype)),
     n = as.integer(size[i])
   )
+}
+
+#' @rdname time_gaps
+#' @export
+time_is_ordered <- function(x) {
+  if (!is_mixtime(x)) x <- as_mixtime(x)
+  if (!all(vapply(x@x, S7_inherits, logical(1L), mt_linear))) {
+    cli::cli_abort("{.arg x} must be linear time.")
+  }
+  if (anyNA(x)) cli::cli_abort("{.arg x} can't have missing values.")
+  !is.unsorted(xtfrm(x), strictly = TRUE)
 }
 
 # The chronon counts of discrete linear time, as doubles to avoid overflow, and

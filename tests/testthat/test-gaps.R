@@ -97,10 +97,31 @@ test_that("counts don't overflow", {
   expect_identical(gaps$n, c(max - 1L, max - 1L))
 })
 
-test_that("time_gaps() doesn't accept other time classes", {
+test_that("time_is_ordered() checks for strictly increasing time", {
+  expect_true(time_is_ordered(yearmonth(c(1L, 3L, 4L))))
+  expect_false(time_is_ordered(yearmonth(c(1L, 3L, 2L))))
+  expect_false(time_is_ordered(yearmonth(c(1L, 1L))))
+  expect_true(time_is_ordered(yearmonth(1L)))
+  expect_true(time_is_ordered(yearmonth(integer())))
+  expect_true(time_is_ordered(new_mixtime_parts()))
+
+  # Continuous time and mixed chronons can be ordered
+  expect_true(time_is_ordered(yearmonth(c(1.2, 1.5), discrete = FALSE)))
+  expect_false(time_is_ordered(yearmonth(c(1.5, 1.2), discrete = FALSE)))
+  mixed <- c(year(2019L), yearmonth("2020 Jan"), date("2020-02-03"))
+  expect_true(time_is_ordered(mixed))
+  expect_false(time_is_ordered(mixed[c(1, 3, 2)]))
+  expect_false(time_is_ordered(c(date("2020-02-03"), year(2019L))))
+
+  expect_error(time_is_ordered(yearmonth(c(1L, NA))), "missing values")
+  expect_error(time_is_ordered(month_of_year(1:3)), "linear time")
+})
+
+test_that("only time_is_ordered() accepts other time classes", {
   # These dates would have a 2 day chronon, and so no gaps
   x <- as.Date("2020-01-01") + c(0, 2)
   expect_error(time_gaps(x), "must be a <mixtime> vector")
   expect_error(time_gaps(date(x), range = x), "must be a <mixtime> vector")
   expect_equal(format(time_gaps(date(x))$from), "2020-01-02")
+  expect_true(time_is_ordered(x))
 })
