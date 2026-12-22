@@ -23,6 +23,10 @@
   weighted by the duration they span. `summary()` of a data frame or tsibble
   containing mixtimes now works.
 
+* Whole numbers compared with discrete linear time are now read as discrete, so
+  `year(x) == 2020` is the same as `year(x) == 2020L`. Numbers with a fraction,
+  and any numbers compared with continuous time, are still instants.
+
 * Added `time_domain()`, a generic which identifies whether time is discrete
   (spans) or continuous (instants), with `time_is_discrete()` and
   `time_is_continuous()`. `mixtime()`, `linear_time()`, `cyclical_time()` and

@@ -20,7 +20,8 @@
 \arguments{
 \item{e1, e2}{\code{mt_linear} vectors (or values castable to one, such as
 plain numeric vectors in the other operand's chronon, read from its epoch
-as \code{\link[=mixtime]{mixtime()}} reads them, so \code{year(x) == 2026L} compares with 2026).}
+as \code{\link[=mixtime]{mixtime()}} reads them, so \code{year(x) == 2026} compares with 2026).
+Whole numbers are discrete when compared with discrete time.}
 }
 \value{
 A logical vector.

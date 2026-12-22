@@ -26,7 +26,8 @@
 #' 
 #' @param e1,e2 `mt_linear` vectors (or values castable to one, such as
 #'   plain numeric vectors in the other operand's chronon, read from its epoch
-#'   as [mixtime()] reads them, so `year(x) == 2026L` compares with 2026).
+#'   as [mixtime()] reads them, so `year(x) == 2026` compares with 2026).
+#'   Whole numbers are discrete when compared with discrete time.
 #'
 #' @return A logical vector.
 #'
@@ -49,6 +50,9 @@ NULL
 linear_compare <- function(op, e1, e2) {
   x_time <- inherits(e1, "mixtime::mt_linear")
   y_time <- inherits(e2, "mixtime::mt_linear")
+  # Whole numbers compared with discrete time are discrete (`year(x) == 2020`)
+  if (is_bare_numeric(e1) && is.integer(vec_data(e2))) e1 <- whole_to_integer(e1)
+  if (is_bare_numeric(e2) && is.integer(vec_data(e1))) e2 <- whole_to_integer(e2)
   if (!x_time) e1 <- vec_cast(e1, e2)
   if (!y_time) e2 <- vec_cast(e2, e1)
 
@@ -64,7 +68,7 @@ linear_compare <- function(op, e1, e2) {
       op,
       if (x_discrete) yv else xv,
       side = if (x_discrete) 2L else 1L,
-      is_time = if (x_discrete) y_time else x_time,
+      is_time = TRUE,
       rewrap = "linear_time"
     )
   }

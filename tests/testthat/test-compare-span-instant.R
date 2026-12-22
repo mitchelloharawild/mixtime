@@ -29,14 +29,15 @@ test_that("the span/instant hint rewrites the code used for the instant", {
   myvar <- 2015
   mv <- year(2015)
 
-  expect_match(span_instant_hint(user_code(x == 2026)), "use `2026L` instead of `2026`", fixed = TRUE)
-  expect_match(span_instant_hint(user_code(x == -1)), "use `-1L` instead of `-1`", fixed = TRUE)
+  wday <- day_of_week(date("2020-01-15"))
+  expect_match(span_instant_hint(user_code(wday == 2026)), "use `2026L` instead of `2026`", fixed = TRUE)
+  expect_match(span_instant_hint(user_code(wday == -1)), "use `-1L` instead of `-1`", fixed = TRUE)
   expect_match(
     span_instant_hint(user_code(year(2015) != x)),
     "use `year(2015L)` instead of `year(2015)`", fixed = TRUE
   )
   expect_match(
-    span_instant_hint(user_code(x == myvar)),
+    span_instant_hint(user_code(wday == myvar)),
     "use `as.integer(myvar)` instead of `myvar`", fixed = TRUE
   )
   expect_match(
@@ -145,4 +146,23 @@ test_that("bare numbers compare as mixtime() reads them, from the chronon's epoc
   expect_true(yearmonth(as.Date("1970-02-01")) == 1L)
   # durations have no epoch
   expect_true(days(3L) == 3)
+})
+
+test_that("whole numbers are discrete when compared with discrete time", {
+  x <- year(c(2019:2021, NA))
+  for (op in c("==", "!=", "<", "<=", ">", ">=")) {
+    f <- match.fun(op)
+    expect_no_warning(res <- f(x, 2020))
+    expect_identical(res, f(x, 2020L))
+    expect_no_warning(res <- f(2020, x))
+    expect_identical(res, f(2020L, x))
+  }
+  expect_identical(x[1:3] == c(2019, NA, 2020), c(TRUE, NA, FALSE))
+
+  # Any fraction, or continuous time, compares instants
+  expect_identical(x[1:2] == c(2019, 2020.5), c(FALSE, FALSE))
+  expect_true(year(2020L) < 2021.5)
+  expect_true(year(2020) == 2020)
+  expect_true(year(2020.5) > 2020)
+  expect_true(year(2020L) < Inf)
 })
