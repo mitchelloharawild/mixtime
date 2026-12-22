@@ -28,6 +28,13 @@ floor_ulp <- function(x) {
   floor(x + tolerance_ulp(x))
 }
 
+# Whole numbers as integers (discrete time), or `x` unchanged if any have a
+# fraction or don't fit in an integer (continuous time).
+whole_to_integer <- function(x) {
+  whole <- all(is_whole_ulp(x) & abs(x) <= .Machine$integer.max, na.rm = TRUE)
+  if (whole) as.integer(round(x)) else x
+}
+
 # tzdb::tzdb_names() re-derives its result on every call; the timezone
 # database only changes via an explicit tzdb::tzdb_initialize() (done once,
 # in .onLoad()), so the name list is cached lazily on first use.
@@ -243,6 +250,9 @@ new_S4_class <- function(className, package) {
     package = package
   )
 }
+
+# {lubridate}'s period class
+class_Period <- new_S4_class("Period", package = "lubridate")
 
 # From S7:::topNamespaceName, required for new_time_unit wrapper
 # Wrapper is required to patch https://github.com/RConsortium/S7/issues/609

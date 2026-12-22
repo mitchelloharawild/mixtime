@@ -8,7 +8,7 @@ mixtime(
   data,
   chronon = time_chronon(data),
   cycle = time_cycle(data),
-  discrete = TRUE
+  discrete = NULL
 )
 }
 \arguments{
@@ -19,13 +19,13 @@ a numeric vector (e.g. seconds since epoch), or a time class (e.g. Date, POSIXct
 
 \item{cycle}{An optional time granule object representing the cycle for cyclical time. This is used to define the repeating cycle for cyclical time representations (e.g. day-of-week, month-of-year). If not provided, the mixtime will be treated as linear time.}
 
-\item{discrete}{A logical indicating whether the time values should be treated as discrete (integer) or continuous (fractional). This affects how numeric values are interpreted and how time arithmetic is performed. The default is \code{TRUE} (discrete).}
+\item{discrete}{A logical indicating whether the time values should be treated as discrete (integer) or continuous (fractional). This affects how numeric values are interpreted and how time arithmetic is performed. By default durations are unchanged, and other times are discrete.}
 }
 \value{
 A \code{mixtime} object representing the time values in \code{data} according to the specified \code{chronon} and \code{cycle}.
 }
 \description{
-A mixtime is a vector which describes a point in time. It uses a calendar
+A mixtime is a vector which describes a point in time, or a \code{\link[=duration]{duration()}}. It uses a calendar
 definition to translate a vector of numbers into a point in time.
 }
 \examples{

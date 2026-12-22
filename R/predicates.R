@@ -50,7 +50,9 @@ time_is_duration <- S7::new_generic("time_is_duration", "x")
 method(time_is_duration, class_mixtime) <- vecvec::vecvec_apply_fn(time_is_duration, logical())
 method(time_is_duration, class_any) <- function(x) rep.int(FALSE, length(x))
 method(time_is_duration, mt_duration) <- function(x) rep.int(TRUE, length(x))
-method(time_is_duration, new_S4_class("Period", package = "lubridate")) <- function(x) rep.int(TRUE, length(x))
+method(time_is_duration, class_Period) <- function(x) rep.int(TRUE, length(x))
+method(time_is_duration, S7::new_S3_class("difftime")) <- function(x) rep.int(TRUE, length(x))
+method(time_is_duration, S7::new_S3_class(c("hms", "difftime"))) <- function(x) rep.int(FALSE, length(x))
 
 #' Test whether time is determinate at a granule's precision
 #'

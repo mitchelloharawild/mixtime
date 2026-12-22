@@ -33,7 +33,8 @@ milliseconds(data, calendar = time_calendar(data), ...)
 }
 \arguments{
 \item{data}{A time vector of duration magnitudes, or an existing
-\code{\link[=duration]{duration()}} vector to convert to \code{chronon} granules.}
+\code{\link[=duration]{duration()}}, \link[base:difftime]{base::difftime} or \code{\link[lubridate:period]{lubridate::period()}} vector to convert to
+\code{chronon} granules.}
 
 \item{calendar}{Calendar system used to evaluate \code{chronon}. Defaults to
 \code{time_calendar(data)} for existing time objects. Common options include

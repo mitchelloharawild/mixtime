@@ -57,7 +57,9 @@ Suggests:
     ggtime,
     callr,
     pkgload,
-    zoo
+    zoo,
+    hms,
+    lubridate
 LinkingTo:
     cpp11 (>= 0.5.2),
     tzdb (>= 0.5.0)

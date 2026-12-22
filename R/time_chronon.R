@@ -147,25 +147,10 @@ S7::method(time_chronon, S7::new_S3_class("yearmon")) <- function(x) {
 }
 
 # {hms} time class
-S7::method(time_chronon, S7::new_S3_class("hms")) <- function(x) {
+S7::method(time_chronon, S7::new_S3_class(c("hms", "difftime"))) <- function(x) {
   new_duration(rep(1L, length(x)), chronon = new_granule(cal_gregorian$second))
 }
 
-# {lubridate::Period} time class
-S7::method(time_chronon, new_S4_class("Period", package = "lubridate")) <- function(x) {
-  components <- c(second = list(`attributes<-`(x, NULL)), attributes(unclass(x)))
-  has_component <- vapply(components, function(x) sum(x) != 0L, logical(1L))
-  if (sum(has_component) != 1L) {
-    cli::cli_abort("Support for {.fn lubridate::period} data in mixtime is limited to single unit periods.")
-  }
-  chronon <- switch(
-    names(components)[has_component],
-    year = cal_gregorian$year(1L),
-    month = cal_gregorian$month(1L),
-    day = cal_gregorian$day(1L),
-    hour = cal_gregorian$hour(1L),
-    minute = cal_gregorian$minute(1L),
-    second = cal_gregorian$second(1L)
-  )
-  new_duration(rep(1L, length(x)), chronon = chronon)
-}
+# Durations from other packages
+S7::method(time_chronon, class_Period) <- function(x) time_chronon(as_duration(x))
+S7::method(time_chronon, S7::new_S3_class("difftime")) <- function(x) time_chronon(as_duration(x))

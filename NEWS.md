@@ -14,6 +14,11 @@
 
 ## Bug fixes
 
+* `mixtime()` keeps durations as durations, rather than reading them as time
+  since 1970 (e.g. `mixtime(days(1:3))`). `difftime` and `lubridate::period()`
+  vectors are now converted to durations by `mixtime()`, `as_mixtime()` and
+  `duration()` (#69).
+
 * Adding seconds to time zone aware time points now adds real time, as minutes
   and hours do. Adding 1 second to 01:59:59 when daylight saving starts gives
   03:00:00, not 01:00:00.

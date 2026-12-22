@@ -246,3 +246,56 @@ test_that("zero-length durations can be built and converted", {
   expect_length(empty, 0L)
   expect_equal(unit_name(attr(empty@x[[1L]], "chronon")), "hours")
 })
+
+test_that("mixtime() keeps durations as durations", {
+  expect_equal(mixtime(days(1:3)), days(1:3))
+  expect_equal(mixtime(days(1.5)), days(1.5))
+  expect_equal(mixtime(c(days(1L), hours(2L))), c(days(1L), hours(2L)))
+  expect_equal(mixtime(days(14L), cal_isoweek$week(1L)), weeks(2L))
+  expect_equal(duration(days(1:3)), days(1:3))
+})
+
+test_that("difftime vectors are durations", {
+  units <- list(secs = seconds, mins = minutes, hours = hours, days = days, weeks = weeks)
+  for (unit in names(units)) {
+    x <- as.difftime(c(1, 3, NA), units = unit)
+    expect_equal(mixtime(x), units[[unit]](c(1L, 3L, NA)))
+    expect_equal(as_mixtime(x), mixtime(x))
+    expect_equal(duration(x), mixtime(x))
+  }
+  expect_equal(mixtime(as.difftime(1.5, units = "hours")), hours(1.5))
+  expect_equal(
+    duration(as.difftime(36, units = "hours"), cal_gregorian$day(1L), discrete = FALSE),
+    days(1.5)
+  )
+  expect_equal(mixtime(as.difftime(numeric(), units = "hours")), hours(integer()))
+  expect_true(time_is_duration(as.difftime(1, units = "hours")))
+})
+
+test_that("lubridate periods are durations", {
+  skip_if_not_installed("lubridate")
+  units <- list(
+    second = seconds, minute = minutes, hour = hours, day = days, month = months, year = years
+  )
+  for (unit in names(units)) {
+    x <- c(lubridate::period(1, unit), lubridate::period(3, unit))
+    expect_equal(mixtime(x), units[[unit]](c(1L, 3L)))
+    expect_equal(as_mixtime(x), mixtime(x))
+    expect_equal(duration(x), mixtime(x))
+  }
+
+  # Several units are totalled in the finest
+  expect_equal(mixtime(lubridate::hours(1) + lubridate::minutes(30)), minutes(90L))
+  expect_equal(mixtime(lubridate::years(1) + lubridate::period(3, "month")), months(15L))
+  expect_equal(mixtime(lubridate::seconds(1.5)), seconds(1.5))
+  expect_error(mixtime(lubridate::period(1, "month") + lubridate::days(3)), "depends on when")
+
+  # Each period keeps its own units
+  expect_equal(
+    mixtime(c(lubridate::days(1), lubridate::hours(2), lubridate::days(3))),
+    c(days(1L), hours(2L), days(3L))
+  )
+  # Zero and missing periods have no units of their own
+  expect_equal(mixtime(lubridate::days(c(0, 1, NA))), days(c(0L, 1L, NA)))
+  expect_equal(length(mixtime(lubridate::days(1)[0])), 0L)
+})

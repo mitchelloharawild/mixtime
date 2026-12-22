@@ -13,7 +13,8 @@ duration(
 }
 \arguments{
 \item{data}{A time vector of duration magnitudes, or an existing
-\code{\link[=duration]{duration()}} vector to convert to \code{chronon} granules.}
+\code{\link[=duration]{duration()}}, \link[base:difftime]{base::difftime} or \code{\link[lubridate:period]{lubridate::period()}} vector to convert to
+\code{chronon} granules.}
 
 \item{chronon}{A time granule expression representing the chronon, evaluated
 in the context of \code{calendar}. Use unquoted expressions like \code{month(1L)} or
@@ -47,6 +48,10 @@ duration(1:7, cal_gregorian$day(1L))
 # Convert a duration of 4 days into weeks
 duration(days(4), cal_isoweek$week(1L), discrete = FALSE)
 duration(days(4), cal_isoweek$week(1L), discrete = TRUE)
+
+# Durations from other packages
+duration(as.difftime(c(12, 36), units = "hours"))
+duration(as.difftime(36, units = "hours"), cal_gregorian$day(1L), discrete = FALSE)
 
 }
 \seealso{

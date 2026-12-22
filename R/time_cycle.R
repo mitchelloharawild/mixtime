@@ -39,6 +39,6 @@ S7::method(time_cycle, mt_time) <- function(x) {
 }
 
 # {hms} time class
-S7::method(time_cycle, S7::new_S3_class("hms")) <- function(x) {
+S7::method(time_cycle, S7::new_S3_class(c("hms", "difftime"))) <- function(x) {
   new_duration(rep(1L, length(x)), chronon = new_granule(cal_gregorian$day))
 }
