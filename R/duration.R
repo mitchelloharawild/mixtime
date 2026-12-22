@@ -104,6 +104,14 @@ duration <- function(
   new_mixtime(new_mt_time(class = mt_duration, data, chronon = chronon))
 }
 
+# Internal duration constructor for numeric `data` and a granule `chronon` that
+# are known to be valid. Skips duration()'s calendar masking and conversion of
+# existing durations, which internal callers (e.g. time_chronon() methods)
+# don't need.
+new_duration <- function(data, chronon) {
+  new_mixtime(new_mt_time(class = mt_duration, data, chronon = chronon))
+}
+
 #' Duration function factory
 #' 
 #' `new_duration_fn()` creates a duration function for a specified chronon. A
@@ -141,14 +149,6 @@ duration <- function(
 #' days(1:7)
 #' 
 #' @export
-# Internal duration constructor for numeric `data` and a granule `chronon` that
-# are known to be valid. Skips duration()'s calendar masking and conversion of
-# existing durations, which internal callers (e.g. time_chronon() methods)
-# don't need.
-new_duration <- function(data, chronon) {
-  new_mixtime(new_mt_time(class = mt_duration, data, chronon = chronon))
-}
-
 new_duration_fn <- function(chronon, default_calendar = cal_gregorian) {
   chronon <- rlang::new_quosure(
     enexpr(chronon), 
