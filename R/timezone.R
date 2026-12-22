@@ -113,16 +113,25 @@ tz_offset_at <- function(s, tz) {
   as.double(get_tz_offset(s, tz))
 }
 
-# The label of `chronon` containing local times `s` (seconds).
+# The label of `chronon` containing local times `s` (seconds). Labels of fixed
+# length are found by arithmetic, and others (e.g. months) through the graph.
 tz_label_at <- function(chronon, s, info = tz_unit_info(chronon)) {
-  chronon_convert_graph(s, tu_utc_second(), chronon, discrete = TRUE)
+  if (info$fixed) {
+    floor_ulp((s - info$origin) / info$seconds)
+  } else {
+    chronon_convert_graph(s, tu_utc_second(), chronon, discrete = TRUE)
+  }
 }
 
 # The local time (seconds) at which labels of `chronon` start, the inverse of
 # tz_label_at(). Each distinct label is converted through the graph once.
 tz_label_start <- function(chronon, label, info = tz_unit_info(chronon)) {
-  distinct <- unique(label)
-  chronon_convert_graph(distinct, chronon, tu_utc_second())[match(label, distinct)]
+  if (info$fixed) {
+    info$origin + label * info$seconds
+  } else {
+    distinct <- unique(label)
+    chronon_convert_graph(distinct, chronon, tu_utc_second())[match(label, distinct)]
+  }
 }
 
 # Periods cover at most the years 1000 to 4000, and the outermost extend beyond.
@@ -146,8 +155,9 @@ tz_periods <- function(chronon, s = NULL, info = tz_unit_info(chronon)) {
 tz_unit_cache <- new.env(parent = emptyenv())
 
 # How `chronon` measures time, whatever its time zone: the length of its labels
-# in `seconds` (NA if they vary, e.g. months), roughly how long labels are
-# (`nominal`), and whether
+# in `seconds` (NA if they vary, e.g. months), the local start of label 0 (its
+# `origin`), roughly how long labels are (`nominal`), and whether
+# * labels are `fixed` in length, of at least a second; and
 # * it is `long`, over a day, so ranks are labels.
 tz_unit_info <- function(chronon) {
   attrs <- attributes(chronon)
@@ -159,7 +169,9 @@ tz_unit_info <- function(chronon) {
     starts <- chronon_convert_graph(c(0, 1), chronon, tu_utc_second())
     info <- list(
       seconds = seconds,
+      origin = starts[1L],
       nominal = starts[2L] - starts[1L],
+      fixed = !is.na(seconds) && seconds >= 1,
       long = is.na(seconds) || seconds > 86400
     )
     tz_unit_cache[[key]] <- info
