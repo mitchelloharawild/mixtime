@@ -252,8 +252,10 @@ method(c, class_mixtime) <- function(...) {
   dots <- unname(rlang::list2(...))
   is_mt <- vapply(dots, is_mixtime, logical(1L))
   # Cast to the mixtime inputs' type, so numbers join free cyclical time.
-  to <- vctrs::vec_ptype_common(!!!dots[is_mt])
-  dots[!is_mt] <- lapply(dots[!is_mt], vec_cast_to_mixtime, to = to)
+  if (!all(is_mt)) {
+    to <- vctrs::vec_ptype_common(!!!dots[is_mt])
+    dots[!is_mt] <- lapply(dots[!is_mt], vec_cast_to_mixtime, to = to)
+  }
   do.call(utils::getS3method("c", "vecvec::vecvec"), dots)
 }
 
