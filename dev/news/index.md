@@ -2,6 +2,56 @@
 
 ## mixtime (development version)
 
+### Improvements
+
+- Operations on short mixtime vectors are much faster, which matters
+  when they are repeated many times (e.g. per series in feature
+  extraction, per group, or formatting single values). The fixed cost of
+  each call is lower: converting a single yearmonth or Date with
+  [`as_mixtime()`](https://pkg.mitchelloharawild.com/mixtime/dev/reference/as_mixtime.md)
+  is about 6x faster, [`c()`](https://rdrr.io/r/base/c.html) of two
+  mixtimes about 5x faster,
+  [`format()`](https://rdrr.io/r/base/format.html) of a single value
+  about 4x faster, and
+  [`cyclical_time()`](https://pkg.mitchelloharawild.com/mixtime/dev/reference/cyclical_time.md)
+  about 3-7x faster. mixtime now requires vecvec (\>= 2.0.0.9000).
+
+- Converting time zone aware time points to and from instants is 2-5x
+  faster.
+
+### Bug fixes
+
+- Adding seconds to time zone aware time points now adds real time, as
+  minutes and hours do. Adding 1 second to 01:59:59 when daylight saving
+  starts gives 03:00:00, not 01:00:00.
+
+- The `loc()` helper of `time_format()` no longer fails for chronons
+  without a location.
+
+- Fixed the number of weeks in some ISO years given by
+  [`chronon_cardinality()`](https://pkg.mitchelloharawild.com/mixtime/dev/reference/chronon_cardinality.md)
+  (e.g. 2004 has 53 weeks, and 2008 has 52).
+
+- Time zone aware time points are numbered consecutively across every
+  time zone change. A local day, hour or other unit skipped entirely by
+  a change has no value, and one repeated entirely is two values.
+
+  - 30 December 2011 never happened in `"Pacific/Apia"`, when Samoa
+    crossed the date line. Adding 1 to 29 December 2011 now gives 31
+    December, and `on_invalid = "previous"` resolves 30 December to the
+    day before it.
+  - 4 July 1892 happened twice in `"Pacific/Apia"`, and is now two days.
+  - Time repeated within less than a whole unit lengthens that unit, as
+    the repeated hour of daylight saving does for a day. 19 October 1867
+    in `"America/Sitka"` is a 48 hour day.
+  - Hours in zones with half-hour daylight saving (e.g.
+    `"Australia/Lord_Howe"`) or offsets that aren’t whole hours (e.g.
+    `"Pacific/Chatham"`) are no longer merged with the next hour.
+
+  As a result, the stored values of such time points can differ from
+  earlier versions after these changes (e.g. days in `"Pacific/Apia"`
+  after 2011).
+
 ## mixtime 0.5.2
 
 CRAN release: 2026-12-07

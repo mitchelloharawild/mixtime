@@ -143,7 +143,7 @@ cyclical_time(
   calendar = cal_isoweek
 )
 #> <mixtime[1]>
-#> [1] Thu
+#> [1] Tue
 
 # Month of year (1-12)
 cyclical_time(
@@ -162,7 +162,7 @@ cyclical_time(
   discrete = FALSE
 )
 #> <mixtime[1]>
-#> [1] Dec 29.0%
+#> [1] Dec 67.7%
 
 # Day of month with Gregorian calendar
 cyclical_time(
@@ -172,7 +172,7 @@ cyclical_time(
   calendar = cal_gregorian
 )
 #> <mixtime[1]>
-#> [1] D10
+#> [1] D22
 
 # Hours, minutes, and seconds
 cyclical_time(
@@ -181,7 +181,7 @@ cyclical_time(
   cycle = day(1L)
 )
 #> <mixtime[1]>
-#> [1] 22:20:33
+#> [1] 01:14:09
 #' # Underspecified cyclical time from positions
 month_of_year(c(3, 12)) + 1
 #> <mixtime[2]>
