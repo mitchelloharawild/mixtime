@@ -7,7 +7,8 @@
   group, or formatting single values). The fixed cost of each call is lower:
   converting a single yearmonth or Date with `as_mixtime()` is about 6x
   faster, `c()` of two mixtimes about 5x faster, `format()` of a single value
-  about 4x faster, and `cyclical_time()` about 3-7x faster. mixtime now
+  about 4x faster, and `cyclical_time()` about 3-7x faster. Differences between
+  time points (e.g. `x - y` and `diff()`) are about 2x faster. mixtime now
   requires vecvec (>= 2.0.0.9000).
 
 * Converting time zone aware time points to and from instants is 2-5x faster.

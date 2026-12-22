@@ -76,6 +76,7 @@ granule_inherit_shared_props <- function(x, parents) {
 # chronons are otherwise the same - `identical()` would then treat two
 # genuinely identical chronons as different.
 granule_identical <- function(x, y) {
+  if (identical(x, y)) return(TRUE)
   if (!identical(S7_class_id(x), S7_class_id(y))) {
     return(FALSE)
   }
