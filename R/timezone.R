@@ -174,7 +174,7 @@ tz_unit_info <- function(chronon) {
       nominal = starts[2L] - starts[1L],
       fixed = !is.na(seconds) && seconds >= 1,
       divides_second = !is.na(seconds) && seconds <= 1 &&
-        abs(1 / seconds - round(1 / seconds)) < 1e-9,
+        is_whole_ulp(1 / seconds),
       long = is.na(seconds) || seconds > 86400
     )
     tz_unit_cache[[key]] <- info

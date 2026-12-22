@@ -190,7 +190,7 @@ free_data <- function(x) {
 
 # Restore shifted values, keeping integer storage for whole numbers.
 free_restore <- function(x, value) {
-  if (is.integer(free_data(x)) && all(value == round(value), na.rm = TRUE)) {
+  if (is.integer(free_data(x)) && all(is_whole_ulp(value), na.rm = TRUE)) {
     value <- as.integer(round(value))
   }
   S7_data(x) <- structure(value, class = "mt_time_data")
@@ -277,8 +277,7 @@ free_shift_count <- function(x, n, by = NULL, sign = 1L, what = NULL, example = 
       )
     }
     n <- n * per
-    whole <- abs(n - round(n)) < sqrt(.Machine$double.eps)
-    if (!all(whole, na.rm = TRUE)) {
+    if (!all(is_whole_ulp(n), na.rm = TRUE)) {
       abort_free_cyclical_op(
         x,
         what = paste0(what, ", the result is temporally indeterminate."),
@@ -368,7 +367,7 @@ method(`-`, list(mt_cyclical_free, mt_cyclical_free)) <- function(e1, e2) {
   yd <- free_data(e2) * chronon_cardinality(tu, e2@chronon)
   res <- xd - yd
   if (is.integer(free_data(e1)) && is.integer(free_data(e2)) &&
-      all(res == round(res), na.rm = TRUE)) {
+      all(is_whole_ulp(res), na.rm = TRUE)) {
     res <- as.integer(round(res))
   }
   new_mt_time(class = mt_duration, res, chronon = tu)

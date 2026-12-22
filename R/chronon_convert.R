@@ -113,23 +113,6 @@ chronon_convert_graph <- function(x, from, to, discrete = FALSE) {
   if (discrete) floor_ulp(x) else x
 }
 
-# Floor, after nudging up by a few ULPs so that floating-point error
-# accumulated along a conversion can't drop a value that lands just below an
-# exact unit boundary into the previous unit.
-floor_ulp <- function(x) {
-  floor(x + 8 * .Machine$double.eps * pmax(abs(x), 1))
-}
-
-# Snap values within a few ULPs of a whole number onto it, removing
-# floating-point error (e.g. a continuous time that should be exactly 03:30:00
-# but is stored a hair below it).
-round_ulp <- function(x) {
-  r <- round(x)
-  near <- (abs(x - r) <= 8 * .Machine$double.eps * pmax(abs(x), 1)) %in% TRUE
-  x[near] <- r[near]
-  x
-}
-
 method(chronon_convert, mt_linear) <- function(
   x,
   to,

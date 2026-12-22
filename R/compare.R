@@ -104,7 +104,7 @@ warn_span_instant <- function(op, instant, side, is_time, rewrap = NULL) {
   ambiguous <- c("==", "!=", "<=", if (side == 2L) ">" else "<")
   if (!op %in% ambiguous) return(invisible())
   instant <- instant[!is.na(instant)]
-  if (!length(instant) || any(instant != floor(instant))) return(invisible())
+  if (!length(instant) || !all(is_whole_ulp(instant))) return(invisible())
 
   # Warn once per comparison, rather than once per granularity group that
   # vecvec compares separately within a mixed vector.

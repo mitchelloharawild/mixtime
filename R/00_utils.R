@@ -1,3 +1,33 @@
+# Whole numbers and floating-point error --------------------------------------
+#
+# Calculated times can differ from a whole number by floating-point error, so
+# compare, round and convert them with these `*_ulp()` functions rather than
+# `==`, `floor()` or a tolerance of your own.
+
+# The largest floating-point error allowed in `x`: 8 units in the last place
+# (ULPs), or that of 1 for smaller values. About 3e-6 for seconds since 1970.
+tolerance_ulp <- function(x) {
+  8 * .Machine$double.eps * pmax(abs(x), 1)
+}
+
+# Whether `x` is a whole number. Infinite values are whole, and `NA` is `NA`.
+is_whole_ulp <- function(x) {
+  r <- round(x)
+  x == r | abs(x - r) <= tolerance_ulp(x)
+}
+
+# Round values onto a whole number if they are one, leaving fractions as is.
+round_ulp <- function(x) {
+  whole <- is_whole_ulp(x) %in% TRUE
+  x[whole] <- round(x[whole])
+  x
+}
+
+# Floor, where a value just below a whole number is that number.
+floor_ulp <- function(x) {
+  floor(x + tolerance_ulp(x))
+}
+
 # tzdb::tzdb_names() re-derives its result on every call; the timezone
 # database only changes via an explicit tzdb::tzdb_initialize() (done once,
 # in .onLoad()), so the name list is cached lazily on first use.

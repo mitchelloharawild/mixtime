@@ -280,7 +280,7 @@
 
   if (!missing_from && !missing_to) {
     # A local time that doesn't exist can move forward, past `to`
-    past <- step * (res - to) > 8 * .Machine$double.eps * pmax(abs(to), 1)
+    past <- step * (res - to) > tolerance_ulp(to)
     res <- res[!(past %in% TRUE)]
   }
 

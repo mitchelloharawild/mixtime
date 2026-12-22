@@ -405,8 +405,7 @@ chronon_fixed_multiple <- function(chronon, unit, n) {
   } else {
     return((n == 0) %in% c(TRUE, NA))
   }
-  k <- round_ulp(n * ratio)
-  (k == round(k)) %in% c(TRUE, NA)
+  is_whole_ulp(n * ratio) %in% c(TRUE, NA)
 }
 
 S7_class_id <- function(x) {
