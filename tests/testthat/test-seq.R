@@ -708,3 +708,115 @@ test_that("seq.mixtime rejects `from` and `to` with different chronons", {
     c("2020 Jan", "2020 Feb", "2020 Mar")
   )
 })
+
+test_that("seq.mixtime counts chronons with a whole number `by`", {
+  x <- yearmonth("2020 Jan") + 0:9
+  expect_equal(seq(x[1], x[10], by = 1L), x)
+  expect_equal(seq(x[1], x[10], by = 4), x[c(1, 5, 9)])
+  expect_equal(seq(x[10], x[1], by = -4L), x[c(10, 6, 2)])
+  expect_equal(seq(x[1], by = 3L, length.out = 3), x[c(1, 4, 7)])
+  expect_equal(seq(x[10], by = -3L, length.out = 3), x[c(10, 7, 4)])
+  expect_equal(seq(x[1], by = 2L, along.with = 1:4), x[c(1, 3, 5, 7)])
+  # Right aligned to `to`
+  expect_equal(seq(to = x[10], by = 3L, length.out = 3), x[c(4, 7, 10)])
+  expect_equal(seq(to = x[1], by = -3L, length.out = 3), x[c(7, 4, 1)])
+  expect_equal(seq(x[1], x[1], by = 1L), x[1])
+  expect_equal(seq(x[1], by = 0L, length.out = 2), x[c(1, 1)])
+  expect_length(seq(x[1], by = 1L, length.out = 0), 0L)
+  expect_true(all(time_is_discrete(seq(x[1], x[10], by = 2))))
+  # Floating-point error in a whole number
+  expect_equal(seq(x[1], x[10], by = 0.1 * 30), x[c(1, 4, 7, 10)])
+
+  # Durations and located cyclical time are counted in the same way
+  expect_equal(seq(days(1L), days(5L), by = 2L), days(c(1L, 3L, 5L)))
+  expect_equal(
+    format(seq(month_of_year(x[10]), by = 1L, length.out = 4)),
+    c("Oct", "Nov", "Dec", "Jan")
+  )
+})
+
+test_that("seq.mixtime with a whole number `by` checks its inputs", {
+  x <- yearmonth("2020 Jan") + 0:9
+  expect_error(seq(x[1], x[10], by = -1L), "wrong sign")
+  expect_error(seq(x[10], x[1], by = 1L), "wrong sign")
+  expect_error(seq(x[1], x[10], by = 0L))
+  expect_error(seq(yearmonth(NA), x[1], by = 1L), "finite")
+  expect_error(seq(x[1], yearmonth(NA), by = 1L), "finite")
+  expect_equal(seq(yearmonth(NA), by = 1L, length.out = 2), yearmonth(c(NA, NA)))
+  expect_error(seq(x[1], x[10], by = NA_integer_), "must be a finite number")
+  expect_error(seq(x[1], x[10], by = Inf), "must be a finite number")
+  expect_error(seq(x[1], x[10], by = 1L, on_invalid = "unknown"))
+
+  # Counts past the integer limit are missing
+  expect_equal(seq(x[1], x[10], by = 1e10), x[1])
+  expect_warning(
+    res <- seq(yearmonth(.Machine$integer.max), by = 1L, length.out = 2),
+    "NAs introduced"
+  )
+  expect_equal(is.na(res), c(FALSE, TRUE))
+})
+
+test_that("seq.mixtime with a number `by` steps by multi-unit chronons", {
+  hour3 <- cal_gregorian$hour(3L)
+  t <- as.POSIXct("2020-01-01", tz = "UTC") + 3 * 3600 * (0:3)
+  x <- mixtime(t, chronon = hour3)
+  expect_equal(seq(x[1], x[4], by = 1L), x)
+  expect_equal(seq(x[1], by = 1L, length.out = 4), x)
+  expect_equal(seq(to = x[4], by = 1L, length.out = 4), x)
+  expect_equal(seq(x[4], x[1], by = -1L), x[4:1])
+  expect_equal(seq(x[1], x[4], by = 2L), x[c(1, 3)])
+
+  expect_equal(
+    seq(duration(1L, hour3), duration(4L, hour3), by = 1L),
+    duration(1:4, hour3)
+  )
+  # Continuous time also counts chronons, including parts of them
+  y <- mixtime(t + 5, chronon = hour3, discrete = FALSE)
+  expect_equal(as.numeric(seq(y[1], y[4], by = 1L)), as.numeric(y))
+  expect_equal(
+    as.numeric(seq(y[1], by = 0.5, length.out = 3)),
+    as.numeric(y[1]) + c(0, 0.5, 1)
+  )
+  # Other types of `by` are still units of time
+  expect_equal(seq(x[1], x[4], by = "3 hours"), x)
+  expect_equal(seq(x[1], x[4], by = hour3), x)
+  expect_error(
+    seq(x[1], x[4], by = "1 hour"),
+    class = "mixtime_error_indeterminate"
+  )
+})
+
+test_that("seq.mixtime counts every chronon across daylight saving changes", {
+  starts <- list(
+    c("2020-04-04 22:00:00", "Australia/Lord_Howe"),
+    c("2020-10-03 22:00:00", "Australia/Lord_Howe"),
+    c("2020-04-04 22:00:00", "Australia/Melbourne"),
+    c("2020-10-03 22:00:00", "Australia/Melbourne")
+  )
+  units <- list(
+    cal_gregorian$minute(30L),
+    cal_gregorian$hour(1L),
+    cal_gregorian$hour(3L),
+    cal_gregorian$day(1L)
+  )
+  for (s in starts) {
+    for (unit in units) {
+      from <- mixtime(as.POSIXct(s[1], tz = s[2]), chronon = unit)
+      x <- from + 0:12
+      info <- paste(c(s, time_granule_label(unit)), collapse = " ")
+      expect_equal(seq(from, x[13], by = 1L), x, info = info)
+      expect_equal(seq(x[13], from, by = -1L), x[13:1], info = info)
+      expect_equal(seq(from, by = 3L, length.out = 5), x[c(1, 4, 7, 10, 13)], info = info)
+      expect_equal(seq(to = x[13], by = 1L, length.out = 13), x, info = info)
+    }
+  }
+})
+
+test_that("seq.mixtime by a number doesn't repeat days skipped by a time zone", {
+  from <- date("2011-12-28", tz = "Pacific/Apia")
+  expect_equal(
+    format(seq(from, by = 1L, length.out = 4)),
+    format(from + 0:3)
+  )
+  expect_equal(anyDuplicated(as.integer(seq(from, by = 1L, length.out = 4))), 0L)
+})

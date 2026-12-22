@@ -7,7 +7,8 @@
 #' @param from Starting value of the sequence.
 #' @param to End value of the sequence (if provided).
 #' @param by Increment of the sequence. Can be:
-#'   * A numeric for the number of time chronons
+#'   * A numeric for the number of time chronons, as in `x + by` (e.g. `1L` is
+#'     30 minutes for half-hourly time)
 #'   * A character string specifying the interval (e.g., "1 day", "2 weeks",
 #'     "1 month", "1 year")
 #'   * A time granule object created with time unit functions (e.g., `cal_gregorian$year(1L)`,
@@ -70,7 +71,8 @@
 #' Each time point is `from` (or `to`, if `from` is missing) shifted by a whole
 #' number of `by` steps, matching `from + duration(k, by)`. For time-zone-aware times, steps of a day or
 #' longer keep the local clock time, while shorter steps (e.g. hours) are real
-#' time across daylight saving changes.
+#' time across daylight saving changes. A whole number `by` counts the chronons
+#' of discrete time, so no time points are skipped or repeated.
 #'
 #' @examples
 #' # Linear time sequences with integer by
@@ -193,9 +195,14 @@
   if (is.character(by)) {
     by <- parse_time_unit(by)
   }
-  # Numeric `by` uses chronon
+  # Numeric `by` is a number of chronons
+  by_count <- NULL
   if (is.numeric(by) && !inherits(by, "mixtime::mt_unit")) {
-    by <- S7::set_props(chronon, n = by)
+    by_count <- as.numeric(by)
+    if (!is.finite(by_count)) {
+      cli::cli_abort("{.arg by} must be a finite number.")
+    }
+    by <- S7::set_props(chronon, n = chronon@n * by_count)
   }
 
   # Inherit granule properties from `by` if not given in `chronon` granule
@@ -215,6 +222,20 @@
   missing_on_invalid <- missing(on_invalid) &&
     is.null(getOption("mixtime.on_invalid"))
   check_on_invalid(on_invalid)
+
+  # Discrete time is numbered consecutively, so whole steps add to the numbers
+  if (is.integer(ptype) && !is.null(by_count) && is_whole_ulp(by_count)) {
+    by_count <- round(by_count)
+    start <- as.numeric(vec_data(ptype))
+    res <- if (missing_from) {
+      start + by_count * (seq_len(length.out) - length.out)
+    } else if (missing_to) {
+      start + by_count * (seq_len(length.out) - 1)
+    } else {
+      seq.int(start, as.numeric(vec_data(to)), by = by_count)
+    }
+    return(vec_restore(as.integer(res), ptype))
+  }
 
   # Each time point is shifted from an anchor by a whole number of `by` units
   # (`anchor + duration(k, by)`), rather than from the previous time point.

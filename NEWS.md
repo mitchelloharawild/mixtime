@@ -70,6 +70,17 @@
   and hours do. Adding 1 second to 01:59:59 when daylight saving starts gives
   03:00:00, not 01:00:00.
 
+* `seq()` with a number for `by` now steps by that many chronons, as `x + by`
+  does.
+  * Chronons of more than one unit no longer give an error, or steps of the
+    wrong size for continuous time (e.g. `by = 1L` for half-hourly time is 30
+    minutes, not 1 minute).
+  * Hourly time in `"Australia/Lord_Howe"` no longer repeats and skips hours
+    after its half-hour daylight saving changes.
+  * Days no longer repeat when a time zone skips one (e.g. 30 December 2011 in
+    `"Pacific/Apia"`).
+  * Whole steps of discrete time are also about 3-5x faster.
+
 * The `loc()` helper of `time_format()` no longer fails for chronons without
   a location.
 

@@ -27,7 +27,8 @@
 
 \item{by}{Increment of the sequence. Can be:
 \itemize{
-\item A numeric for the number of time chronons
+\item A numeric for the number of time chronons, as in \code{x + by} (e.g. \code{1L} is
+30 minutes for half-hourly time)
 \item A character string specifying the interval (e.g., "1 day", "2 weeks",
 "1 month", "1 year")
 \item A time granule object created with time unit functions (e.g., \code{cal_gregorian$year(1L)},
@@ -101,7 +102,8 @@ February.
 Each time point is \code{from} (or \code{to}, if \code{from} is missing) shifted by a whole
 number of \code{by} steps, matching \code{from + duration(k, by)}. For time-zone-aware times, steps of a day or
 longer keep the local clock time, while shorter steps (e.g. hours) are real
-time across daylight saving changes.
+time across daylight saving changes. A whole number \code{by} counts the chronons
+of discrete time, so no time points are skipped or repeated.
 }
 \examples{
 # Linear time sequences with integer by
