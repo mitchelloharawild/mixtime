@@ -85,6 +85,9 @@
     `"Pacific/Apia"`).
   * Whole steps of discrete time are also about 3-5x faster.
 
+* `is.unsorted()` now checks the order of mixed chronons, using the same order as
+  `sort()`. Previously they could be reported as sorted when they weren't.
+
 * The `loc()` helper of `time_format()` no longer fails for chronons without
   a location.
 

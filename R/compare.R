@@ -985,6 +985,12 @@ method(sort, class_mixtime) <- function(x, decreasing = FALSE, na.last = NA, ...
   x[order(key, na.last = na.last, decreasing = decreasing)]
 }
 
+# Base R passes `strictly` by position, as the last argument
+#' @exportS3Method base::is.unsorted "mixtime::mixtime"
+`is.unsorted.mixtime::mixtime` <- function(x, ...) {
+  is.unsorted(xtfrm(x), strictly = ...elt(...length()))
+}
+
 method(unique, class_mixtime) <- function(x, incomparables = FALSE, ...) {
   vctrs::vec_unique(x)
 }
