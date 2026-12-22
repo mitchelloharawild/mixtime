@@ -197,3 +197,34 @@ test_that("bare number positions follow the labels of the chronon", {
   expect_identical(res, c(TRUE, FALSE))
   expect_identical(t == 3600.5, c(FALSE, TRUE))
 })
+
+test_that("%in% reads bare numbers as positions within the cycle", {
+  skip_if_not(exists("mtfrm", envir = baseenv()))
+  x <- yearmonth("2012 Jan") + 0:11
+  for (m in list(month_of_year(x), month_of_year(1:12))) {
+    expect_identical(which(m %in% 4L), 4L)
+    expect_identical(which(m %in% 4), 4L)
+    expect_identical(which(m %in% c(12, 4:6)), c(4:6, 12L))
+    expect_identical(c(4L, 13L) %in% m, c(TRUE, FALSE))
+    expect_false(any(m %in% c(0L, 4.5, 13L, NA)))
+    # Other types still match labels
+    expect_identical(which(m %in% "Apr"), 4L)
+    expect_identical(which(m %in% month_of_year(4L)), 4L)
+  }
+  # match() consistently uses labels, whether or not it is compiled
+  f <- function(x, table) match(x, table)
+  expect_identical(f(4L, month_of_year(x)), NA_integer_)
+  expect_identical(compiler::cmpfun(f)(4L, month_of_year(x)), NA_integer_)
+  # Used within another function
+  expect_identical(vapply(1:2, function(i) month_of_year(x[4]) %in% (i + 2L), NA), c(FALSE, TRUE))
+
+  # Positions follow the labels, from Monday and in local time
+  d <- date("2012-01-02", tz = "Australia/Melbourne") + 0:6
+  expect_identical(which(day_of_week(d) %in% 6:7), 6:7)
+  h <- mixtime(as.POSIXct("2024-07-01", tz = "Australia/Melbourne") + 3600 * c(0, 5, 23))
+  hod <- cyclical_time(h, chronon = cal_gregorian$hour(1L), cycle = cal_gregorian$day(1L))
+  expect_identical(hod %in% c(0, 23), c(TRUE, FALSE, TRUE))
+
+  # Linear time still matches labels
+  expect_identical(year(2019:2021) %in% 2020, c(FALSE, TRUE, FALSE))
+})

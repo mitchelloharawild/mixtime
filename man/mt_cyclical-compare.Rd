@@ -23,7 +23,8 @@ such as strings). Plain numeric vectors are positions within the cycle, as
 displayed and as \code{\link[=cyclical_time]{cyclical_time()}} reads them, so \code{month_of_year(x) == 4}
 compares with April and \code{day_of_week(x) >= 6} with Saturday. Positions
 outside of the cycle are missing. Whole numbers are discrete when compared
-with discrete time.}
+with discrete time. \code{\%in\%} also uses positions for numbers (from R 4.2.0), where
+positions outside of the cycle don't match. \code{match()} uses labels instead.}
 }
 \value{
 A logical vector.

@@ -31,7 +31,8 @@
 * Numbers compared with located cyclical time are now positions within the
   cycle, as displayed. For example, `month_of_year(x) == 4` is `TRUE` for April,
   matching `month_of_year(x) == month_of_year(4)`. They were counted from 1970,
-  so `month_of_year(x) == 4L` was `TRUE` for May.
+  so `month_of_year(x) == 4L` was `TRUE` for May. `%in%` reads numbers
+  in the same way, so `month_of_year(x) %in% 4:6` finds April to June.
 
 * Added `time_domain()`, a generic which identifies whether time is discrete
   (spans) or continuous (instants), with `time_is_discrete()` and

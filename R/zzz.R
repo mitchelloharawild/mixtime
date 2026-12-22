@@ -34,6 +34,11 @@
   # Time zone used by {lubridate}'s accessors (e.g. `lubridate::year()`)
   register_s3_method("lubridate", "tz", "mixtime::mixtime", posixct_tz)
 
+  # Values used by match() and %in%, a generic added in R 4.2.0
+  if (exists("mtfrm", envir = baseenv())) {
+    registerS3method("mtfrm", "mixtime::mixtime", mtfrm_mixtime, envir = baseenv())
+  }
+
   # Calendars created while mixtime was built are found in its namespace
   calendar_registry <<- new.env(parent = emptyenv())
 

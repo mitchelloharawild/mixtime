@@ -511,7 +511,8 @@ method(`>=`, list(mt_cyclical, mt_cyclical_free)) <- function(e1, e2) free_cycli
 #'   displayed and as [cyclical_time()] reads them, so `month_of_year(x) == 4`
 #'   compares with April and `day_of_week(x) >= 6` with Saturday. Positions
 #'   outside of the cycle are missing. Whole numbers are discrete when compared
-#'   with discrete time.
+#'   with discrete time. `%in%` also uses positions for numbers (from R 4.2.0), where
+#'   positions outside of the cycle don't match. `match()` uses labels instead.
 #'
 #' @return A logical vector.
 #'
@@ -551,6 +552,21 @@ cyclical_position <- function(x, chronon, cycle) {
 cyclical_from_position <- function(x, time) {
   x <- if (is.integer(S7_data(time))) whole_to_integer(x) else as.double(x)
   free_from_position(x, time)
+}
+
+# The values used by `match()` and `%in%`, which are labels. `%in%` reads bare
+# numbers as positions within the cycle, as in `cyclical_compare()`. `match()`
+# can't, since compiled code inlines it and so its operands can't be found.
+mtfrm_mixtime <- function(x) {
+  cyclical <- c("mixtime::mt_cyclical", "mixtime::mt_cyclical_free")
+  if (
+    identical(sys.function(sys.parent()), base::`%in%`) &&
+      length(x@x) && all(vapply(x@x, inherits, logical(1L), cyclical))
+  ) {
+    operands <- mget(c("x", "table"), envir = parent.frame())
+    if (any(vapply(operands, is_bare_numeric, logical(1L)))) return(as.numeric(x))
+  }
+  as.character(x)
 }
 
 # As `linear_compare()`, but positions are first reduced to their place
