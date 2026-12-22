@@ -44,6 +44,8 @@
   * Use `discrete = TRUE` to convert to discrete time. Functions for specific
     units (e.g. `datetime()` and `yearmonth()`) are still discrete by default.
 
+* Added `time_gaps()` to find the gaps in a time vector.
+
 ## Bug fixes
 
 * `mixtime()` keeps durations as durations, rather than reading them as time
