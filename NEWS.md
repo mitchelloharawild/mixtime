@@ -19,6 +19,10 @@
   vectors are now converted to durations by `mixtime()`, `as_mixtime()` and
   `duration()` (#69).
 
+* Fixed the position of continuous cyclical time, which counted its fraction
+  twice. 01:00:00.5 is now 3600.5 seconds into the day, not 3601, which affects
+  comparisons and `as.numeric()`.
+
 * Adding seconds to time zone aware time points now adds real time, as minutes
   and hours do. Adding 1 second to 01:59:59 when daylight saving starts gives
   03:00:00, not 01:00:00.

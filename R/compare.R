@@ -526,15 +526,15 @@ method(`>=`, list(mt_cyclical, mt_cyclical_free)) <- function(e1, e2) free_cycli
 NULL
 
 # Reduce an absolute chronon count to its position within `cycle`, as format()
-# displays: the integer position from chronon_parts(), plus the fraction a
-# continuous (double) time model carries but chronon_parts() floors away.
+# displays: the whole position from chronon_parts(), plus the fraction through
+# the chronon for a continuous (double) time model.
 cyclical_position <- function(x, chronon, cycle) {
   x <- new_mt_time(class = mt_cyclical, x, chronon = chronon, cycle = cycle)
   pos <- chronon_parts(x, cyclical = list(list(chronon, cycle)))$cyclical[[1L]]
   xd <- S7_data(x)
   if (is.double(xd)) {
     xd <- round_ulp(xd)
-    pos <- pos + (xd - floor(xd))
+    pos <- floor(round_ulp(pos)) + (xd - floor(xd))
   }
   pos
 }

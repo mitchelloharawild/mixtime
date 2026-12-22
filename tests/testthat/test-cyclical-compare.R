@@ -138,3 +138,9 @@ test_that("comparing a mixtime requires a single mode of time", {
   expect_error(unique(cycles), "differing cycles")
   expect_error(sort(cycles), "differing cycles")
 })
+
+test_that("continuous cyclical positions count their fraction once", {
+  x <- time_of_day(as.POSIXct("2020-01-01 01:00:00.5", tz = "UTC"), discrete = FALSE)
+  expect_equal(as.numeric(x), 3600.5)
+  expect_true(x == time_of_day(3600.5, discrete = FALSE))
+})
