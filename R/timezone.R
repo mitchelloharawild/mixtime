@@ -92,15 +92,11 @@ tz_offset_impl <- function(x, chronon, tz = tz_name(chronon)) {
 
 # --- time zone context ----------------------------------------------------------
 #
-# A zoned chronon divides absolute time into buckets: the spans between
-# consecutive local boundaries of the chronon (e.g. local midnights for a day).
-# A stored value is the bucket's index plus the elapsed fraction of that bucket,
-# so a day that is 23 or 25 hours long still runs from 0 to 1.
-#
-# The index is the bucket's local label less the whole-unit part of the UTC
-# offset. For a day (or longer) the offset is under one unit, so the index is
-# the local label. For an hour in a whole-hour zone it is the UTC hour, which
-# keeps the two local 02:00 hours at the end of daylight saving distinct.
+# A zoned chronon's stored value is its bucket's rank plus the elapsed fraction
+# of the bucket. A bucket starts where the local label changes or a whole label
+# repeats, so skipped labels have no rank and partly skipped or repeated labels
+# are shorter or longer buckets. A rank is its label less the `ahead` of its
+# period of constant UTC offset (see tz_periods_build()).
 #
 # A naive or UTC zone has no offsets, so its values are local and use the
 # defaults (R/chronon_context.R).
@@ -117,108 +113,148 @@ tz_offset_at <- function(s, tz) {
   as.double(get_tz_offset(s, tz))
 }
 
-# Offsets either side of any transition near UTC instants `s`.
-tz_offsets_around <- function(s, tz) {
-  offset <- tz_offset_at(c(s - 172800, s + 172800), tz)
-  list(before = offset[seq_along(s)], after = offset[-seq_along(s)])
+# The label of `chronon` containing local times `s` (seconds).
+tz_label_at <- function(chronon, s, info = tz_unit_info(chronon)) {
+  chronon_convert_graph(s, tu_utc_second(), chronon, discrete = TRUE)
 }
 
-# Apply `f` to the unique values of `x` only. Many values usually share a
-# bucket, and calendar conversions (e.g. of months) are comparatively slow.
-by_unique <- function(x, f) {
-  u <- unique(x)
-  f(u)[match(x, u)]
+# The local time (seconds) at which labels of `chronon` start, the inverse of
+# tz_label_at(). Each distinct label is converted through the graph once.
+tz_label_start <- function(chronon, label, info = tz_unit_info(chronon)) {
+  distinct <- unique(label)
+  chronon_convert_graph(distinct, chronon, tu_utc_second())[match(label, distinct)]
 }
 
-# Local start (seconds) of labels of `chronon`, as a lookup function. Each
-# distinct label is converted once however often it is looked up, so one
-# operation can ask for a label's start, its end (the next label's start) and
-# its neighbours' without converting them again.
-tz_label_starts <- function(chronon) {
-  tu_s <- tu_utc_second()
-  label <- double()
-  start <- double()
-  function(x) {
-    pos <- match(x, label)
-    missing <- is.na(pos)
-    if (any(missing)) {
-      new <- unique(x[missing])
-      pos[missing] <- length(label) + match(x[missing], new)
-      label <<- c(label, new)
-      start <<- c(start, chronon_convert_graph(new, chronon, tu_s))
-    }
-    start[pos]
+# Periods cover at most the years 1000 to 4000, and the outermost extend beyond.
+tz_periods_bounds <- c(-30610224000, 64060588800)
+
+# The periods of constant UTC offset of `chronon` covering times `s` (UTC or
+# local seconds) and the buckets they are in.
+tz_periods <- function(chronon, s = NULL, info = tz_unit_info(chronon)) {
+  s <- s[is.finite(s)]
+  if (!length(s)) s <- 0
+  # Units up to a day also cover 1970, where `ahead` is anchored
+  s <- range(s, if (!info$long) 0)
+  # Margin for the buckets next to `s` and readings a day from their instant
+  pad <- 2 * info$nominal + 172800
+  # Times beyond the bounds are in the outermost periods
+  lo <- min(max(s[1L] - pad, tz_periods_bounds[1L]), tz_periods_bounds[2L] - 1)
+  hi <- max(min(s[2L] + pad, tz_periods_bounds[2L]), lo + 1)
+  tz_periods_build(chronon, lo, hi, info)
+}
+
+tz_unit_cache <- new.env(parent = emptyenv())
+
+# How `chronon` measures time, whatever its time zone: the length of its labels
+# in `seconds` (NA if they vary, e.g. months), roughly how long labels are
+# (`nominal`), and whether
+# * it is `long`, over a day, so ranks are labels.
+tz_unit_info <- function(chronon) {
+  attrs <- attributes(chronon)
+  attrs <- attrs[setdiff(names(attrs), c("class", "_S7_version", "_S7_class", "calendar", "tz"))]
+  key <- paste(c(class(chronon)[[1L]], names(attrs), unlist(attrs, use.names = FALSE)), collapse = "|")
+  info <- tz_unit_cache[[key]]
+  if (is.null(info)) {
+    seconds <- chronon_fixed_seconds(chronon)
+    starts <- chronon_convert_graph(c(0, 1), chronon, tu_utc_second())
+    info <- list(
+      seconds = seconds,
+      nominal = starts[2L] - starts[1L],
+      long = is.na(seconds) || seconds > 86400
+    )
+    tz_unit_cache[[key]] <- info
   }
+  info
 }
 
-# Nominal length (seconds) of local labels `label`, from their local `starts`.
-tz_label_length <- function(starts, label) {
-  starts(label + 1) - starts(label)
-}
+# Each period has its UTC `begin` and `offset`. Ranks of `long` units are labels,
+# as no offset changes by a whole one, so these only need the latest local time
+# `reached` by the end of each period. Others have `ahead` (labels gained over
+# ranks) or `held` rank (time set back within a bucket), and the rank of the
+# `last` bucket.
+tz_periods_build <- function(chronon, lo, hi, info = tz_unit_info(chronon)) {
+  tr <- get_tz_transitions(lo, hi, chronon@tz)
+  change <- tr$offset_before != tr$offset_after
+  t <- tr$time[change]
+  before <- tr$offset_before[change]
+  after <- tr$offset_after[change]
 
-# UTC instant at which bucket `i` of `chronon` starts.
-tz_bucket_start <- function(chronon, i, starts = tz_label_starts(chronon)) {
-  by_unique(i, function(i) tz_bucket_start_impl(chronon, i, starts))
-}
-
-tz_bucket_start_impl <- function(chronon, i, starts) {
-  tz <- chronon@tz
-  # The local start of label `i`, and the unit's nominal length (seconds)
-  local <- starts(i)
-  unit <- tz_label_length(starts, i)
-  around <- tz_offsets_around(local, tz)
-
-  # UTC start of elements `k`, numbered with UTC offsets `offset`
-  start_with <- function(offset, k) {
-    shift <- trunc(offset / unit[k])
-    s <- local[k]
-    shifted <- (shift != 0) %in% TRUE
-    s[shifted] <- starts(i[k][shifted] + shift[shifted])
-    s - offset
+  offset <- c(if (length(t)) before[1L] else tz_offset_at(lo, chronon@tz), after)
+  if (info$long) {
+    return(list(begin = c(-Inf, t), offset = offset, reached = cummax(t + before)))
   }
 
-  # Away from a transition the offset is known. A local boundary that falls in
-  # a gap also keeps this start (numbered with the offset before the gap),
-  # which is the transition itself.
-  start <- start_with(around$before, seq_along(i))
+  # Labels either side of each transition, and whether it is at their boundary
+  end_label <- tz_label_at(chronon, t + before, info)
+  at_end <- tz_label_start(chronon, end_label, info) == t + before
+  end_label <- end_label - at_end
+  next_label <- tz_label_at(chronon, t + after, info)
+  at_start <- tz_label_start(chronon, next_label, info) == t + after
 
-  # Near a transition, try the offset either side of it and keep the earliest
-  # start that is consistent with its offset.
-  near <- which((around$before != around$after) %in% TRUE)
-  if (length(near)) {
-    # Both candidates in one batch: those with the offset before, then after.
-    offset <- c(around$before[near], around$after[near])
-    candidate <- start_with(offset, c(near, near))
-    candidate[!((tz_offset_at(candidate, tz) == offset) %in% TRUE)] <- NA
-    before <- seq_along(near)
-    found <- pmin(candidate[before], candidate[-before], na.rm = TRUE)
-    start[near] <- ifelse(is.na(found), start[near], found)
-  }
-  start
+  # Time set back by less than a whole label stays in the bucket in progress
+  first_whole <- next_label + !at_start
+  whole <- tz_label_start(chronon, first_whole + 1, info) <= t + before
+  partial <- after < before & !whole
+  new_bucket <- next_label != end_label | (at_end & at_start)
+  gain <- c(0, cumsum(ifelse(partial, 0, next_label - end_label - new_bucket)))
+
+  # `ahead` gains the label jump less any new bucket, from the offset at 1970
+  k <- findInterval(0, c(-Inf, t))
+  ahead <- trunc(offset[k] / info$seconds) + gain - gain[k]
+
+  # Periods after each transition (or its repeated time), and repeated times
+  n <- length(t)
+  last <- end_label - ahead[-(n + 1L)]
+  begin <- t + (before - after) * partial
+  # No period follows a repeated time that lasts until the next transition
+  keep <- c(TRUE, begin < c(t[-1L], Inf), partial[partial])
+  begin <- c(-Inf, begin, t[partial])[keep]
+  o <- order(begin, method = "radix")
+  begin <- begin[o]
+  offset <- c(offset, after[partial])[keep][o]
+
+  list(
+    lo = lo,
+    hi = hi,
+    begin = begin,
+    offset = offset,
+    ahead = c(ahead, rep(NA_real_, sum(partial)))[keep][o],
+    held = c(rep(NA_real_, n + 1L), last[partial])[keep][o],
+    last = c(last, Inf, last[partial])[keep][o]
+  )
 }
 
-# Local label of bucket `i` of `chronon`.
-tz_bucket_label <- function(chronon, i, starts = tz_label_starts(chronon)) {
-  by_unique(i, function(i) {
-    local <- starts(i)
-    unit <- tz_label_length(starts, i)
-    around <- tz_offsets_around(local, chronon@tz)
+# The periods of `chronon` (up to a day) covering buckets ranked `i`. Ranks drift
+# from labels where `ahead` accumulates, so the span guessed from labels is
+# widened to the buckets' starts until it covers them.
+tz_periods_of_ranks <- function(chronon, i, info = tz_unit_info(chronon)) {
+  i <- i[is.finite(i)]
+  if (!length(i)) {
+    return(tz_periods(chronon, info = info))
+  }
+  i <- range(i) + c(0, 1)
+  s <- tz_label_start(chronon, i, info)
+  for (try in 1:5) {
+    p <- tz_periods(chronon, s, info)
+    s <- range(s, tz_bucket_start(chronon, i, p, info))
+    if (s[1L] >= p$lo && s[2L] <= p$hi) break
+  }
+  p
+}
 
-    # Away from a transition the label follows from the offset
-    label <- i + trunc(around$before / unit)
-
-    near <- (around$before != around$after) %in% TRUE
-    if (any(near)) {
-      s <- tz_bucket_start_impl(chronon, i[near], starts)
-      label[near] <- chronon_convert_graph(
-        s + tz_offset_at(s, chronon@tz),
-        tu_utc_second(),
-        chronon,
-        discrete = TRUE
-      )
-    }
-    label
-  })
+# UTC instant at which buckets ranked `i` start. A bucket of a `long` unit starts
+# when its label is first reached, and others in the period that ranks them.
+tz_bucket_start <- function(chronon, i, p = NULL, info = tz_unit_info(chronon)) {
+  if (info$long) {
+    start <- tz_label_start(chronon, i, info)
+    p <- p %||% tz_periods(chronon, start, info)
+    k <- findInterval(start, p$reached) + 1L
+  } else {
+    p <- p %||% tz_periods_of_ranks(chronon, i, info)
+    k <- findInterval(i, p$last, left.open = TRUE) + 1L
+    start <- tz_label_start(chronon, i + p$ahead[k], info)
+  }
+  pmax(p$begin[k], start - p$offset[k])
 }
 
 method(chronon_is_local, mt_tz_unit) <- function(chronon) {
@@ -237,42 +273,53 @@ method(chronon_to_utc, mt_tz_unit) <- function(chronon, x) {
   if (!tz_has_offset(chronon)) {
     return(chronon_convert_graph(x, chronon, tu_utc_second()))
   }
+  info <- tz_unit_info(chronon)
   i <- floor_ulp(x)
   f <- x - i
-  starts <- tz_label_starts(chronon)
-  s <- tz_bucket_start(chronon, i, starts)
-  frac <- (f != 0) %in% TRUE
-  if (any(frac)) {
-    end <- tz_bucket_start(chronon, i[frac] + 1, starts)
-    s[frac] <- s[frac] + f[frac] * (end - s[frac])
-  }
+  frac <- which(f != 0)
+  bounds <- tz_bucket_start(chronon, c(i, i[frac] + 1), info = info)
+  s <- bounds[seq_along(i)]
+  end <- bounds[length(i) + seq_along(frac)]
+  s[frac] <- s[frac] + f[frac] * (end - s[frac])
   s
 }
 
 method(chronon_from_utc, mt_tz_unit) <- function(chronon, x, discrete = FALSE) {
-  tu_s <- tu_utc_second()
   if (!tz_has_offset(chronon)) {
-    return(chronon_convert_graph(x, tu_s, chronon, discrete))
+    return(chronon_convert_graph(x, tu_utc_second(), chronon, discrete))
   }
-  offset <- tz_offset_at(x, chronon@tz)
-  label <- chronon_convert_graph(x + offset, tu_s, chronon, discrete = TRUE)
-  starts <- tz_label_starts(chronon)
-  i <- label - trunc(offset / tz_label_length(starts, label))
+  x <- as.double(x)
+  info <- tz_unit_info(chronon)
+  p <- tz_periods(chronon, x, info)
+  k <- findInterval(x, p$begin)
+  k[!is.finite(x)] <- NA
+  local <- x + p$offset[k]
+  if (info$long) {
+    # Time set back stays in the bucket in progress
+    i <- tz_label_at(chronon, pmax(local, c(-Inf, p$reached - 1)[k]), info)
+  } else {
+    i <- tz_label_at(chronon, local, info) - p$ahead[k]
+    held <- p$held[k]
+    i[!is.na(held)] <- held[!is.na(held)]
+  }
   if (discrete) {
     return(i)
   }
-  bounds <- tz_bucket_start(chronon, c(i, i + 1), starts)
+  bounds <- tz_bucket_start(chronon, c(i, i + 1), p, info)
   start <- bounds[seq_along(i)]
   end <- bounds[-seq_along(i)]
   i + (x - start) / (end - start)
 }
 
 method(chronon_to_local, mt_tz_unit) <- function(chronon, x) {
-  if (!tz_has_offset(chronon)) {
+  if (!tz_has_offset(chronon) || tz_unit_info(chronon)$long) {
     return(as.double(x))
   }
   i <- floor_ulp(x)
-  tz_bucket_label(chronon, i) + (x - i)
+  p <- tz_periods_of_ranks(chronon, i)
+  # The label of the period each bucket starts in
+  k <- findInterval(i, p$last, left.open = TRUE) + 1L
+  i + p$ahead[k] + (x - i)
 }
 
 method(chronon_from_local, mt_tz_unit) <- function(
@@ -281,7 +328,7 @@ method(chronon_from_local, mt_tz_unit) <- function(
   discrete = FALSE,
   on_invalid = "clamp"
 ) {
-  if (!tz_has_offset(chronon)) {
+  if (!tz_has_offset(chronon) || tz_unit_info(chronon)$long) {
     return(list(
       value = if (discrete) floor_ulp(x) else as.double(x),
       invalid = rep_len(FALSE, length(x))
@@ -293,46 +340,38 @@ method(chronon_from_local, mt_tz_unit) <- function(
   tz_local_value(chronon, x, i, ch, discrete, on_invalid)
 }
 
-# The buckets of `chronon` whose local label is that of each local reading `x`.
-# `first` is the bucket read with the UTC offset in effect `before` any nearby
-# transition, and `second` the one read with the offset `after` it. Away from a
-# transition both offsets, and so both buckets, are the same. When daylight
-# saving ends a reading can occur twice, and the two buckets differ (the
-# `ambiguous` readings). When it starts a reading can fall in the skipped time,
-# and neither bucket has its label (the `gap` readings, whose buckets are NA).
+# The earliest (`first`) and latest (`second`) buckets of `chronon` with the
+# label of each local reading `x`, and the UTC offsets (`before`, `after`) and
+# instants (`s_before`, `s_after`) they occur at. A reading in skipped time (a
+# `gap`) has these either side of the transition at `at` instead.
 tz_local_candidates <- function(chronon, x) {
   label <- floor_ulp(x)
-  starts <- tz_label_starts(chronon)
-  local <- starts(label)
-  unit <- tz_label_length(starts, label)
-  around <- tz_offsets_around(local, tz = chronon@tz)
+  local <- tz_label_start(chronon, label)
+  oc <- get_tz_local_occurrences(local, tz_label_start(chronon, label + 1), chronon@tz)
 
-  # Away from a transition the bucket follows from the label and its offset.
-  first <- second <- label - trunc(around$before / unit)
-
-  # Near a transition, try the offset either side of it and keep the buckets
-  # whose label matches.
-  near <- (around$before != around$after) %in% TRUE
-  if (any(near)) {
-    # Both candidates in one batch: those with the offset before, then after.
-    offset <- c(around$before[near], around$after[near])
-    candidate <- rep(label[near], 2L) - trunc(offset / rep(unit[near], 2L))
-    matched <- tz_bucket_label(chronon, candidate, starts) == rep(label[near], 2L)
-    candidate[!(matched %in% TRUE)] <- NA
-    before <- seq_len(sum(near))
-    first[near] <- candidate[before]
-    second[near] <- candidate[-before]
-  }
+  # Ranks are monotone, so the earliest and latest occurrences hold the
+  # earliest and latest buckets
+  gap <- !is.na(label) & (is.na(oc$s_before) | !is.na(oc$at))
+  twice <- which(!gap & oc$s_before != oc$s_after)
+  n <- length(x)
+  i <- chronon_from_utc(chronon, c(oc$s_before, oc$s_after[twice]), discrete = TRUE)
+  first <- i[seq_len(n)]
+  first[gap] <- NA_real_
+  second <- first
+  second[twice] <- i[n + seq_along(twice)]
 
   list(
     label = label,
     local = local,
-    before = around$before,
-    after = around$after,
+    before = oc$before,
+    after = oc$after,
+    s_before = oc$s_before,
+    s_after = oc$s_after,
+    at = oc$at,
     first = first,
     second = second,
     ambiguous = (first != second) %in% TRUE,
-    gap = is.na(first) & is.na(second) & !is.na(label)
+    gap = gap
   )
 }
 
@@ -347,6 +386,7 @@ tz_local_value <- function(chronon, x, i, ch, discrete, on_invalid) {
       x[gap],
       ch$before[gap],
       ch$after[gap],
+      ch$at[gap],
       discrete,
       on_invalid
     )
@@ -355,32 +395,21 @@ tz_local_value <- function(chronon, x, i, ch, discrete, on_invalid) {
 }
 
 # Stored values for local readings `x` of `chronon` that fall in a gap, where
-# the UTC offset changes from `before` to `after` (see chronon_from_local()).
-tz_resolve_gap <- function(chronon, x, before, after, discrete, on_invalid) {
+# the UTC offset changes from `before` to `after` at UTC instant `at` (see
+# chronon_from_local()).
+tz_resolve_gap <- function(chronon, x, before, after, at, discrete, on_invalid) {
   if (on_invalid %in% c("reject", "error")) {
     return(rep(NA_real_, length(x)))
   }
+  if (on_invalid %in% c("previous", "next")) {
+    value <- chronon_from_utc(chronon, at, discrete)
+    return(if (discrete) value - (on_invalid == "previous") else value)
+  }
+  # The local reading read with the offset after the gap moves it back by the
+  # size of the gap, and with the offset before moves it forward.
   local <- chronon_convert_graph(x, chronon, tu_utc_second())
-  if (!on_invalid %in% c("previous", "next")) {
-    # The local reading read with the offset after the gap moves it back by the
-    # size of the gap, and with the offset before moves it forward.
-    s <- local - if (on_invalid == "clamp") after else before
-    return(chronon_from_utc(chronon, s, discrete))
-  }
-  # The transition lies between those two readings
-  s <- mapply(
-    function(from, to) {
-      tr <- get_tz_transitions(from, to + 1, chronon@tz)
-      tr$time[tr$offset_before != tr$offset_after][1L]
-    },
-    local - after,
-    local - before
-  )
-  if (discrete) {
-    chronon_from_utc(chronon, s, discrete = TRUE) - (on_invalid == "previous")
-  } else {
-    chronon_from_utc(chronon, s)
-  }
+  s <- local - if (on_invalid == "clamp") after else before
+  chronon_from_utc(chronon, s, discrete)
 }
 
 #' Get timezone abbreviation

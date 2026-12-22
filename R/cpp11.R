@@ -55,3 +55,7 @@ get_tz_abbreviation <- function(posixct, zone) {
 get_tz_transitions <- function(start_posixct, end_posixct, zone_name) {
   .Call(`_mixtime_get_tz_transitions`, start_posixct, end_posixct, zone_name)
 }
+
+get_tz_local_occurrences <- function(local_start, local_end, zone_name) {
+  .Call(`_mixtime_get_tz_local_occurrences`, local_start, local_end, zone_name)
+}

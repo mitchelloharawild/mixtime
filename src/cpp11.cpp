@@ -103,6 +103,13 @@ extern "C" SEXP _mixtime_get_tz_transitions(SEXP start_posixct, SEXP end_posixct
     return cpp11::as_sexp(get_tz_transitions(cpp11::as_cpp<cpp11::decay_t<const double>>(start_posixct), cpp11::as_cpp<cpp11::decay_t<const double>>(end_posixct), cpp11::as_cpp<cpp11::decay_t<const std::string&>>(zone_name)));
   END_CPP11
 }
+// timezone-info.cpp
+writable::list get_tz_local_occurrences(const doubles& local_start, const doubles& local_end, const std::string& zone_name);
+extern "C" SEXP _mixtime_get_tz_local_occurrences(SEXP local_start, SEXP local_end, SEXP zone_name) {
+  BEGIN_CPP11
+    return cpp11::as_sexp(get_tz_local_occurrences(cpp11::as_cpp<cpp11::decay_t<const doubles&>>(local_start), cpp11::as_cpp<cpp11::decay_t<const doubles&>>(local_end), cpp11::as_cpp<cpp11::decay_t<const std::string&>>(zone_name)));
+  END_CPP11
+}
 
 extern "C" {
 static const R_CallMethodDef CallEntries[] = {
@@ -117,6 +124,7 @@ static const R_CallMethodDef CallEntries[] = {
     {"_mixtime_approx_utc_from_lunations",             (DL_FUNC) &_mixtime_approx_utc_from_lunations,             1},
     {"_mixtime_approx_utc_from_solar_seconds",         (DL_FUNC) &_mixtime_approx_utc_from_solar_seconds,         4},
     {"_mixtime_get_tz_abbreviation",                   (DL_FUNC) &_mixtime_get_tz_abbreviation,                   2},
+    {"_mixtime_get_tz_local_occurrences",              (DL_FUNC) &_mixtime_get_tz_local_occurrences,              3},
     {"_mixtime_get_tz_offset",                         (DL_FUNC) &_mixtime_get_tz_offset,                         2},
     {"_mixtime_get_tz_transitions",                    (DL_FUNC) &_mixtime_get_tz_transitions,                    3},
     {"_mixtime_mt_glue_fmt",                           (DL_FUNC) &_mixtime_mt_glue_fmt,                           2},

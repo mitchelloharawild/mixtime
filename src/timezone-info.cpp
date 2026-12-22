@@ -332,3 +332,93 @@ writable::list get_tz_transitions(
   });
   return out;
 }
+
+// Where local labels [local_start, local_end) occur in a zone: the UTC instant
+// at which their earliest and latest occurrences begin and the offsets there,
+// or for a label wholly skipped, the transition skipping it (`at`) and the
+// instants and offsets either side. Offsets in tzdb stay within a day of UTC, so
+// only periods within a day either side of the label are checked. The last cached
+// period continues beyond the cached years, as in tz_periods() in R.
+[[cpp11::register]]
+writable::list get_tz_local_occurrences(
+    const doubles& local_start,
+    const doubles& local_end,
+    const std::string& zone_name) {
+
+  const date::time_zone* p_time_zone = mixtime::zone_name_load(zone_name);
+  const R_xlen_t size = local_start.size();
+  const double day = 86400;
+  const date::sys_seconds last = cache_to - std::chrono::seconds{1};
+
+  writable::doubles s_before(size), before(size), s_after(size), after(size);
+  writable::doubles at(size);
+
+  // Periods of constant offset near the label: begin, end and offset
+  std::vector<double> begin, end, offset;
+
+  for (R_xlen_t i = 0; i < size; ++i) {
+    s_before[i] = before[i] = s_after[i] = after[i] = at[i] = NA_REAL;
+    const double l0 = local_start[i];
+    const double l1 = local_end[i];
+    if (ISNAN(l0) || ISNAN(l1)) {
+      continue;
+    }
+
+    begin.clear();
+    end.clear();
+    offset.clear();
+    const double stop = l1 + day;
+    date::sys_seconds tp = std::min(mixtime::posixct_to_sys_time(l0 - day), last);
+    while (true) {
+      const date::sys_info& info = lookup_sys_info(tp, p_time_zone);
+      const double b = mixtime::sys_time_to_posixct(info.begin);
+      const double e = info.end > last ? R_PosInf : mixtime::sys_time_to_posixct(info.end);
+      const double o = static_cast<double>(info.offset.count());
+      if (!offset.empty() && offset.back() == o) {
+        end.back() = e;
+      } else {
+        begin.push_back(b);
+        end.push_back(e);
+        offset.push_back(o);
+      }
+      if (e >= stop || info.end <= tp) {
+        break;
+      }
+      tp = info.end;
+    }
+
+    bool found = false;
+    std::size_t skip = 0;
+    for (std::size_t k = 0; k < offset.size(); ++k) {
+      const double o = offset[k];
+      if (begin[k] + o < l1 && end[k] + o > l0) {
+        const double s = std::max(l0 - o, begin[k]);
+        if (!found) {
+          s_before[i] = s;
+          before[i] = o;
+          found = true;
+        }
+        s_after[i] = s;
+        after[i] = o;
+      }
+      if (k > 0 && begin[k] + offset[k - 1] <= l0 && l1 <= begin[k] + o) {
+        skip = k;
+      }
+    }
+    if (!found && skip > 0) {
+      at[i] = begin[skip];
+      s_before[i] = begin[skip] - 1;
+      before[i] = offset[skip - 1];
+      s_after[i] = begin[skip];
+      after[i] = offset[skip];
+    }
+  }
+
+  return writable::list({
+    "s_before"_nm = s_before,
+    "before"_nm = before,
+    "s_after"_nm = s_after,
+    "after"_nm = after,
+    "at"_nm = at
+  });
+}

@@ -785,10 +785,177 @@ test_that("continuous zoned days round trip to the same instant", {
   }
 })
 
+test_that("days skipped by crossing the date line have no stored value", {
+  # Samoa moved from UTC-10 to UTC+14 at the end of 2011-12-29, skipping 30 Dec
+  tz <- "Pacific/Apia"
+  d29 <- date("2011-12-29", tz = tz)
+  x <- d29 + 0:3
+  expect_equal(
+    format(x),
+    c("2011-12-29 -10", "2011-12-31 +14", "2012-01-01 +14", "2012-01-02 +14")
+  )
+  expect_equal(
+    as.POSIXct(x),
+    as.POSIXct(c("2011-12-29", "2011-12-31", "2012-01-01", "2012-01-02"), tz = tz)
+  )
+  expect_equal(format(date("2011-12-31", tz = tz) - 1:2), c("2011-12-29 -10", "2011-12-28 -10"))
+  expect_equal(as.numeric(date("2011-12-31", tz = tz) - d29), 1)
+  expect_equal(format(date(as.POSIXct("2011-12-30 10:00:00", tz = "UTC"), tz = tz)), "2011-12-31 +14")
+
+  # Continuous days: the 4 hours across the transition are 4/24 of a day
+  t <- as.POSIXct(c("2011-12-29 22:00:00", "2011-12-31 02:00:00"), tz = tz)
+  d <- mixtime(t, cal_gregorian$day(1L, tz = tz), discrete = FALSE)
+  expect_equal(as.POSIXct(d), t)
+  expect_equal(diff(as.numeric(d)), 4 / 24, tolerance = 1e-9)
+})
+
+test_that("shifting into a day skipped by crossing the date line uses on_invalid", {
+  tz <- "Pacific/Apia"
+  shift <- function(x, by, on_invalid) {
+    format(time_shift(x, by, on_invalid = on_invalid))
+  }
+  d29 <- date("2011-12-29", tz = tz)
+  expect_equal(shift(d29, days(1L), "clamp"), "2011-12-29 -10")
+  expect_equal(shift(d29, days(1L), "previous"), "2011-12-29 -10")
+  expect_equal(shift(d29, days(1L), "next"), "2011-12-31 +14")
+  expect_equal(shift(d29, days(1L), "overflow"), "2011-12-31 +14")
+  expect_warning(
+    expect_true(is.na(time_shift(d29, days(1L), on_invalid = "reject"))),
+    "did not exist"
+  )
+  expect_error(shift(d29, days(1L), "error"), "did not exist")
+
+  nov30 <- date("2011-11-30", tz = tz)
+  expect_equal(shift(nov30, months(1L), "clamp"), "2011-12-29 -10")
+  expect_equal(shift(nov30, months(1L), "previous"), "2011-12-29 -10")
+  expect_equal(shift(nov30, months(1L), "next"), "2011-12-31 +14")
+  expect_equal(shift(nov30, months(1L), "overflow"), "2011-12-31 +14")
+  expect_equal(shift(date("2010-12-30", tz = tz), years(1L), "previous"), "2011-12-29 -10")
+
+  noon <- datetime("2011-11-30 12:00:00", tz = tz)
+  expect_equal(shift(noon, months(1L), "clamp"), "2011-12-29 12:00:00 -10")
+  expect_equal(shift(noon, months(1L), "previous"), "2011-12-29 23:59:59 -10")
+  expect_equal(shift(noon, months(1L), "next"), "2011-12-31 00:00:00 +14")
+  expect_equal(shift(noon, months(1L), "overflow"), "2011-12-31 12:00:00 +14")
+  expect_equal(
+    format(datetime("2011-12-29 12:00:00", tz = tz) + hours(24L)),
+    "2011-12-31 12:00:00 +14"
+  )
+})
+
+test_that("a whole day repeated by crossing the date line is two days", {
+  # Samoa moved from UTC+12:33 to UTC-11:26 at the end of 1892-07-04, repeating it
+  tz <- "Pacific/Apia"
+  d3 <- date("1892-07-03", tz = tz)
+  x <- d3 + 0:3
+  expect_equal(
+    format(as.POSIXct(x), "%Y-%m-%d %H:%M:%S %z"),
+    c(
+      "1892-07-03 00:00:00 +1233", "1892-07-04 00:00:00 +1233",
+      "1892-07-04 00:00:00 -1126", "1892-07-05 00:00:00 -1126"
+    )
+  )
+  # A reading of the repeated day resolves to its earliest occurrence
+  expect_equal(as.numeric(date("1892-07-04", tz = tz) - d3), 1)
+  expect_equal(as.numeric(date("1892-07-05", tz = tz) - d3), 3)
+})
+
+test_that("time repeated within less than a whole day lengthens the day", {
+  day_hours <- function(x) as.numeric(difftime(as.POSIXct(x + 1L), as.POSIXct(x), units = "hours"))
+
+  # Alaska went back from 1867-10-19 15:30 to 1867-10-18 15:30 when it moved to
+  # American dates
+  tz <- "America/Sitka"
+  d19 <- date("1867-10-19", tz = tz)
+  expect_equal(day_hours(d19 + -1:1), c(24, 48, 24))
+  expect_equal(as.numeric(date("1867-10-20", tz = tz) - date("1867-10-18", tz = tz)), 2)
+
+  # St. John's went back from 1988-10-30 00:01 to 1988-10-29 22:01
+  tz <- "America/St_Johns"
+  d30 <- date("1988-10-30", tz = tz)
+  expect_equal(day_hours(d30 + -1:1), c(24, 26, 24))
+  expect_equal(as.numeric(date("1988-10-31", tz = tz) - date("1988-10-29", tz = tz)), 2)
+
+  # Kwajalein went back from 1969-09-30 24:00 to 1969-09-30 01:00
+  tz <- "Pacific/Kwajalein"
+  expect_equal(day_hours(date("1969-09-30", tz = tz)), 47)
+})
+
+test_that("hours changed by part of an hour are consecutive", {
+  hour_minutes <- function(x) as.numeric(difftime(as.POSIXct(x + 1L), as.POSIXct(x), units = "mins"))
+  hour_of <- function(x, tz) mixtime(as.POSIXct(x, tz = tz), cal_gregorian$hour(1L, tz = tz))
+
+  # Lord Howe moves from +10:30 to +11 at 02:00, and back at 02:00
+  tz <- "Australia/Lord_Howe"
+  h <- hour_of(c("2023-10-01 01:15", "2023-10-01 02:45", "2023-10-01 03:15"), tz)
+  expect_equal(diff(as.numeric(h)), c(1, 1))
+  expect_equal(hour_minutes(h), c(60, 30, 60))
+  h <- hour_of(c("2024-04-07 00:15", "2024-04-07 01:15", "2024-04-07 02:15"), tz)
+  expect_equal(diff(as.numeric(h)), c(1, 1))
+  expect_equal(hour_minutes(h), c(60, 90, 60))
+
+  # Chatham moves from +12:45 to +13:45 at 02:45
+  tz <- "Pacific/Chatham"
+  h <- hour_of(c("2023-09-24 01:15", "2023-09-24 02:15", "2023-09-24 03:50", "2023-09-24 04:15"), tz)
+  expect_equal(diff(as.numeric(h)), c(1, 1, 1))
+  expect_equal(hour_minutes(h), c(60, 45, 15, 60))
+})
+
+test_that("zoned buckets are consecutive and contain their instants at unusual transitions", {
+  zones <- c(
+    "Pacific/Apia", "Pacific/Kwajalein", "Pacific/Kiritimati", "Asia/Manila",
+    "America/Sitka", "America/St_Johns", "Australia/Lord_Howe", "Pacific/Chatham",
+    "Antarctica/Casey", "Antarctica/Troll", "Asia/Pyongyang", "America/New_York"
+  )
+  for (tz in zones) {
+    tr <- get_tz_transitions(-4e9, 1.9e9, tz)
+    t <- tr$time[tr$offset_before != tr$offset_after]
+    r <- abs(tr$offset_before - tr$offset_after)[tr$offset_before != tr$offset_after]
+    s <- sort(unique(c(outer(t, c(-3600, -1, 0, 1, 3600), `+`), t + r)))
+    for (unit in c("hour", "day")) {
+      chronon <- cal_gregorian[[unit]](1L, tz = tz)
+      i <- chronon_from_utc(chronon, s, discrete = TRUE)
+      start <- chronon_to_utc(chronon, i)
+      end <- chronon_to_utc(chronon, i + 1)
+      info <- paste(tz, unit)
+      expect_true(all(diff(i) >= 0), info = info)
+      expect_true(all(start <= s & s < end), info = info)
+      # No stored value between two instants lacks a bucket
+      j <- unique(unlist(Map(seq, i[-length(i)], i[-1])))
+      expect_true(all(chronon_to_utc(chronon, j) < chronon_to_utc(chronon, j + 1)), info = info)
+    }
+  }
+})
+
+test_that("zoned units longer than a day convert in distant years", {
+  s <- as.numeric(as.POSIXct(c("0900-06-15", "4500-06-15"), tz = "UTC"))
+  for (unit in c("month", "year")) {
+    chronon <- cal_gregorian[[unit]](1L, tz = "America/New_York")
+    for (x in s) {
+      i <- chronon_from_utc(chronon, x, discrete = TRUE)
+      expect_lte(chronon_to_utc(chronon, i), x)
+      expect_gt(chronon_to_utc(chronon, i + 1), x)
+      expect_equal(chronon_to_utc(chronon, chronon_from_utc(chronon, x)), x)
+    }
+  }
+})
+
 test_that("seconds shift zoned times by real time across daylight saving", {
   # The last second before daylight saving starts, and before it ends
   s <- c(1710053999, 1730613599)
   x <- datetime(as.POSIXct(s, tz = "America/New_York"), tz = "America/New_York")
   expect_equal(as.numeric(as.POSIXct(x + seconds(1L))), s + 1)
   expect_equal(as.numeric(as.POSIXct(x + seconds(3600L))), s + 3600)
+})
+
+test_that("consecutive local labels are consecutive buckets in distant years", {
+  s <- as.numeric(as.POSIXct("4500-01-01", tz = "UTC")) + 86400 * 0:364
+  for (tz in c("America/New_York", "Pacific/Chatham")) {
+    for (unit in c("day", "hour")) {
+      chronon <- cal_gregorian[[unit]](1L, tz = tz)
+      i <- chronon_from_utc(chronon, s, discrete = TRUE)
+      label <- chronon_to_local(chronon, i) + 1
+      expect_equal(chronon_from_local(chronon, label, discrete = TRUE)$value, i + 1)
+    }
+  }
 })

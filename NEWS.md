@@ -22,6 +22,23 @@
 * Fixed the number of weeks in some ISO years given by `chronon_cardinality()`
   (e.g. 2004 has 53 weeks, and 2008 has 52).
 
+* Time zone aware time points are numbered consecutively across every time
+  zone change. A local day, hour or other unit skipped entirely by a change has
+  no value, and one repeated entirely is two values.
+  * 30 December 2011 never happened in `"Pacific/Apia"`, when Samoa crossed the
+    date line. Adding 1 to 29 December 2011 now gives 31 December, and
+    `on_invalid = "previous"` resolves 30 December to the day before it.
+  * 4 July 1892 happened twice in `"Pacific/Apia"`, and is now two days.
+  * Time repeated within less than a whole unit lengthens that unit, as the
+    repeated hour of daylight saving does for a day. 19 October 1867 in
+    `"America/Sitka"` is a 48 hour day.
+  * Hours in zones with half-hour daylight saving (e.g.
+    `"Australia/Lord_Howe"`) or offsets that aren't whole hours (e.g.
+    `"Pacific/Chatham"`) are no longer merged with the next hour.
+
+  As a result, the stored values of such time points can differ from earlier
+  versions after these changes (e.g. days in `"Pacific/Apia"` after 2011).
+
 # mixtime 0.5.2
 
 ## Bug fixes

@@ -641,10 +641,10 @@ compose_offset <- function(offset, n, chronon, ch) {
     k <- which(!is.na(abbr) & !is.na(ch$local))
     if (length(k)) {
       tz <- rep(chronon@tz, length(k))
-      # Abbreviations either side of any nearby change, read where
-      # tz_offsets_around() reads the offsets `before` and `after` it.
-      abbr_before <- get_tz_abbreviation(ch$local[k] - 172800, tz)
-      abbr_after <- get_tz_abbreviation(ch$local[k] + 172800, tz)
+      # Abbreviations of the earliest and latest occurrences, or either side of
+      # a skipped time
+      abbr_before <- get_tz_abbreviation(ch$s_before[k], tz)
+      abbr_after <- get_tz_abbreviation(ch$s_after[k], tz)
       # An abbreviation used on both sides of a change doesn't say which side
       same <- abbr_before == abbr_after & ch$before[k] != ch$after[k] &
         abbr[k] == abbr_before & (ch$ambiguous[k] | ch$gap[k])
