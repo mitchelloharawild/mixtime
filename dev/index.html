@@ -101,7 +101,7 @@
 </ul>
 <p><strong>🕰️ Temporal semantics</strong></p>
 <ul>
-<li>Discrete and continuous time models</li>
+<li>Discrete and continuous time domains</li>
 <li>Timezone support for all chronons</li>
 <li>Custom granule sizes (e.g. <code>week(2L)</code> for fortnights)</li>
 <li>Mixed granularity vectors for different temporal resolution over time (or series)</li>
@@ -180,7 +180,7 @@
 <code class="sourceCode R"><span><span class="fu"><a href="reference/linear_time.html">linear_time</a></span><span class="op">(</span><span class="va">demo_date</span>, chronon <span class="op">=</span> <span class="va">cal_gregorian</span><span class="op">$</span><span class="fu">month</span><span class="op">(</span><span class="fl">1L</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt; &lt;mixtime[1]&gt;</span></span>
 <span><span class="co">#&gt; [1] 2026 Feb</span></span></code></pre></div>
-<p>Discrete time models (integer-based values) are used by default, however continuous time models (double-based values) can be used with <code>discrete = FALSE</code> to allow fractional chronons.</p>
+<p>The discrete time domain (integer-based values) is used for dates by default, however the continuous time domain (double-based values) can be used with <code>discrete = FALSE</code> to allow fractional chronons.</p>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># February 22nd is 75% through the month (in non-leap years)</span></span>
 <span><span class="fu"><a href="reference/linear_time.html">linear_time</a></span><span class="op">(</span><span class="va">demo_date</span>, chronon <span class="op">=</span> <span class="va">cal_gregorian</span><span class="op">$</span><span class="fu">month</span><span class="op">(</span><span class="fl">1L</span><span class="op">)</span>, discrete <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>

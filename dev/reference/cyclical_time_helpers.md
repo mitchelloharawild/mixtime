@@ -31,7 +31,7 @@ week_of_year(data, discrete = TRUE, calendar = time_calendar(data), ...)
 
   If `TRUE`, the position within the cycle that `data` falls into is
   returned as an integer. If `FALSE`, a fractional position is returned
-  (analagous to time using a continuous time model).
+  (analagous to time using a continuous time domain).
 
 - calendar:
 

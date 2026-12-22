@@ -40,17 +40,24 @@ underspecified cyclical time (e.g. bare `month_of_year(3)`) doesn't. See
 [`cyclical_time()`](https://pkg.mitchelloharawild.com/mixtime/dev/reference/cyclical_time.md)
 for the differences.
 
+## See also
+
+[`time_mode()`](https://pkg.mitchelloharawild.com/mixtime/dev/reference/time_mode.md)
+for the mode of a whole vector, and
+[`time_is_discrete()`](https://pkg.mitchelloharawild.com/mixtime/dev/reference/time_domain.md)
+and
+[`time_is_continuous()`](https://pkg.mitchelloharawild.com/mixtime/dev/reference/time_domain.md)
+for the time domain.
+
 ## Examples
 
 ``` r
-t <- c(yearmonth(0), month_of_year(as.Date("2020-01-01")), months(0L))
-time_is_linear(t)
-#> [1]  TRUE FALSE FALSE
-time_is_cyclical(t)
-#> [1] FALSE  TRUE FALSE
-time_is_duration(t)
-#> [1] FALSE FALSE  TRUE
-
+time_is_linear(c(yearmonth(0), year(2020)))
+#> [1] TRUE TRUE
+time_is_cyclical(month_of_year(as.Date("2020-01-01")))
+#> [1] TRUE
+time_is_duration(months(0:2))
+#> [1] TRUE TRUE TRUE
 time_is_cyclical_free(month_of_year(3))
 #> [1] TRUE
 ```

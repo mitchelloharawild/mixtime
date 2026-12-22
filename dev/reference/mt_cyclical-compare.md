@@ -57,11 +57,28 @@ e1 >= e2
 - e1, e2:
 
   `mt_cyclical` vectors sharing a cycle (or values castable to one, such
-  as plain numeric vectors in the other operand's chronon, read from its
-  epoch as
-  [`mixtime()`](https://pkg.mitchelloharawild.com/mixtime/dev/reference/mixtime.md)
-  reads them).
+  as strings). Plain numeric vectors are positions within the cycle, as
+  displayed and as
+  [`cyclical_time()`](https://pkg.mitchelloharawild.com/mixtime/dev/reference/cyclical_time.md)
+  reads them, so `month_of_year(x) == 4` compares with April and
+  `day_of_week(x) >= 6` with Saturday. Positions outside of the cycle
+  are missing. Whole numbers are discrete when compared with discrete
+  time. `%in%` also uses positions for numbers (from R 4.2.0), where
+  positions outside of the cycle don't match.
+  [`match()`](https://rdrr.io/r/base/match.html) uses labels instead.
 
 ## Value
 
 A logical vector.
+
+## Examples
+
+``` r
+x <- yearmonth("2020 Jan") + 0:11
+x[month_of_year(x) == 4]
+#> <mixtime[1]>
+#> [1] 2020 Apr
+x[month_of_year(x) <= month_of_year(yearmonth("1999 Mar"))]
+#> <mixtime[3]>
+#> [1] 2020 Jan 2020 Feb 2020 Mar
+```

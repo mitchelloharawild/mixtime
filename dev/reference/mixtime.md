@@ -1,8 +1,9 @@
 # Create a mixtime vector
 
-A mixtime is a vector which describes a point in time. It uses a
-calendar definition to translate a vector of numbers into a point in
-time.
+A mixtime is a vector which describes a point in time, or a
+[`duration()`](https://pkg.mitchelloharawild.com/mixtime/dev/reference/duration.md).
+It uses a calendar definition to translate a vector of numbers into a
+point in time.
 
 ## Usage
 
@@ -11,7 +12,7 @@ mixtime(
   data,
   chronon = time_chronon(data),
   cycle = time_cycle(data),
-  discrete = TRUE
+  discrete = !length(data) || any(time_is_discrete(data))
 )
 ```
 
@@ -42,7 +43,8 @@ mixtime(
   A logical indicating whether the time values should be treated as
   discrete (integer) or continuous (fractional). This affects how
   numeric values are interpreted and how time arithmetic is performed.
-  The default is `TRUE` (discrete).
+  Defaults to the time domain of `data`, see
+  [`time_domain()`](https://pkg.mitchelloharawild.com/mixtime/dev/reference/time_domain.md).
 
 ## Value
 
@@ -60,7 +62,7 @@ mixtime(Sys.Date())
 # Create a mixtime for the current date and time
 mixtime(Sys.time())
 #> <mixtime[1]>
-#> [1] 2026-12-22 01:14:12
+#> [1] 2026-12-22 13:03:39 85.5%
 
 # Convert time from tsibble classes to mixtime
 mixtime(tsibble::yearmonth("2024 Jan"))
@@ -70,34 +72,34 @@ mixtime(tsibble::yearmonth("2024 Jan"))
 # Create a mixtime for the time of day (cyclical time)
 mixtime(Sys.time(), cycle = cal_gregorian$day(1L))
 #> <mixtime[1]>
-#> [1] 01:14:13
+#> [1] 13:03:39 99.3%
 
 # Specify a timezone for the chronon
 mixtime(Sys.time(), chronon = cal_gregorian$second(1L, tz = Sys.timezone()))
 #> <mixtime[1]>
-#> [1] 2026-12-22 01:14:13
+#> [1] 2026-12-22 13:03:39 99.9%
 mixtime(Sys.time(), chronon = cal_gregorian$second(1L, tz = "Pacific/Honolulu"))
 #> <mixtime[1]>
-#> [1] 2026-12-21 15:14:13 HST
+#> [1] 2026-12-22 03:03:40 0.6% HST
 mixtime(Sys.time(), chronon = cal_gregorian$second(1L, tz = "Australia/Melbourne"))
 #> <mixtime[1]>
-#> [1] 2026-12-22 12:14:13 AEDT
+#> [1] 2026-12-23 00:03:40 1.4% AEDT
 
 # Dates (and all granularities) can have timezones
-mixtime(Sys.time(), chronon = cal_gregorian$day(1L, tz = Sys.timezone()))
+mixtime(Sys.time(), chronon = cal_gregorian$day(1L, tz = Sys.timezone()), discrete = TRUE)
 #> <mixtime[1]>
 #> [1] 2026-12-22
-mixtime(Sys.time(), chronon = cal_gregorian$day(1L, tz = "Pacific/Honolulu"))
+mixtime(Sys.time(), chronon = cal_gregorian$day(1L, tz = "Pacific/Honolulu"), discrete = TRUE)
 #> <mixtime[1]>
-#> [1] 2026-12-21 HST
-mixtime(Sys.time(), chronon = cal_gregorian$day(1L, tz = "Australia/Melbourne"))
+#> [1] 2026-12-22 HST
+mixtime(Sys.time(), chronon = cal_gregorian$day(1L, tz = "Australia/Melbourne"), discrete = TRUE)
 #> <mixtime[1]>
-#> [1] 2026-12-22 AEDT
+#> [1] 2026-12-23 AEDT
 
 # Continuous time tracks progress within the chronon
 mixtime(Sys.time(), chronon = cal_gregorian$day(1L, tz = Sys.timezone()), discrete = FALSE)
 #> <mixtime[1]>
-#> [1] 2026-12-22 5.2%
+#> [1] 2026-12-22 54.4%
 
 # Mixtime can combine different granularities and timezones in a vector
 now <- Sys.time()
@@ -110,5 +112,5 @@ c(
   mixtime(now, chronon = cal_gregorian$month(1L))
 )
 #> <mixtime[3]>
-#> [1] 2026-12-22 01:14:13 2026-12-22 01:14    2026 Dec           
+#> [1] 2026-12-22 13:03:40 4.6% 2026-12-22 13:03 66.7%   2026 Dec 69.5%          
 ```

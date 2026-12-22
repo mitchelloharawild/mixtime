@@ -66,7 +66,9 @@ prefer <code><a href="mixtime.html">mixtime()</a></code> or <code><a href="new_m
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
-    <p>When called as a constructor, its arguments are passed to the
+    <p>All elements of a mixtime share one <a href="time_mode.html">mode of time</a>, but can have
+different granularities, time zones and calendars.</p>
+<p>When called as a constructor, its arguments are passed to the
 <code><a href="https://pkg.mitchelloharawild.com/vecvec/reference/class_vecvec.html" class="external-link">vecvec::class_vecvec()</a></code> constructor:</p><ul><li><p><code>x</code>: A list of <code>"mt_time"</code> vectors, see <code><a href="mt_time-class.html">mt_linear()</a></code> for details.</p></li>
 <li><p><code>i</code>: A vector of integers specifying the location of each element in
 <code>x</code> as if they were combined in order. Defaults to a sequence from 1 to

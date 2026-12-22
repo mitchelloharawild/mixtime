@@ -40,7 +40,8 @@ seq(
 
   Increment of the sequence. Can be:
 
-  - A numeric for the number of time chronons
+  - A numeric for the number of time chronons, as in `x + by` (e.g. `1L`
+    is 30 minutes for half-hourly time)
 
   - A character string specifying the interval (e.g., "1 day", "2
     weeks", "1 month", "1 year")
@@ -133,7 +134,8 @@ Each time point is `from` (or `to`, if `from` is missing) shifted by a
 whole number of `by` steps, matching `from + duration(k, by)`. For
 time-zone-aware times, steps of a day or longer keep the local clock
 time, while shorter steps (e.g. hours) are real time across daylight
-saving changes.
+saving changes. A whole number `by` counts the chronons of discrete
+time, so no time points are skipped or repeated.
 
 ## Examples
 

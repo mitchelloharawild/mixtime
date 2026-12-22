@@ -32,7 +32,9 @@ milliseconds(data, calendar = time_calendar(data), ...)
 - data:
 
   A time vector of duration magnitudes, or an existing
-  [`duration()`](https://pkg.mitchelloharawild.com/mixtime/dev/reference/duration.md)
+  [`duration()`](https://pkg.mitchelloharawild.com/mixtime/dev/reference/duration.md),
+  [base::difftime](https://rdrr.io/r/base/difftime.html) or
+  [`lubridate::period()`](https://lubridate.tidyverse.org/reference/period.html)
   vector to convert to `chronon` granules.
 
 - calendar:

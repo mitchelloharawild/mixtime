@@ -82,7 +82,8 @@ month of year).</p>
 
 
 <dt id="arg-by">by<a class="anchor" aria-label="anchor" href="#arg-by"></a></dt>
-<dd><p>Increment of the sequence. Can be:</p><ul><li><p>A numeric for the number of time chronons</p></li>
+<dd><p>Increment of the sequence. Can be:</p><ul><li><p>A numeric for the number of time chronons, as in <code>x + by</code> (e.g. <code>1L</code> is
+30 minutes for half-hourly time)</p></li>
 <li><p>A character string specifying the interval (e.g., "1 day", "2 weeks",
 "1 month", "1 year")</p></li>
 <li><p>A time granule object created with time unit functions (e.g., <code>cal_gregorian$year(1L)</code>,
@@ -153,7 +154,8 @@ February.</p>
 <p>Each time point is <code>from</code> (or <code>to</code>, if <code>from</code> is missing) shifted by a whole
 number of <code>by</code> steps, matching <code>from + duration(k, by)</code>. For time-zone-aware times, steps of a day or
 longer keep the local clock time, while shorter steps (e.g. hours) are real
-time across daylight saving changes.</p>
+time across daylight saving changes. A whole number <code>by</code> counts the chronons
+of discrete time, so no time points are skipped or repeated.</p>
     </div>
 
     <div class="section level2">

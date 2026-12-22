@@ -27,6 +27,10 @@ for construction.
 
 ## Details
 
+All elements of a mixtime share one [mode of
+time](https://pkg.mitchelloharawild.com/mixtime/dev/reference/time_mode.md),
+but can have different granularities, time zones and calendars.
+
 When called as a constructor, its arguments are passed to the
 [`vecvec::class_vecvec()`](https://pkg.mitchelloharawild.com/vecvec/reference/class_vecvec.html)
 constructor:

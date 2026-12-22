@@ -33,7 +33,7 @@ datetime(data, discrete = TRUE, calendar = time_calendar(data), ...)
   If `TRUE`, the number of chronons since Unix epoch that `data` falls
   into is returned as an integer. If `FALSE`, a fractional number of
   chronons is returned (analagous to time using a continuous time
-  model).
+  domain).
 
 - calendar:
 

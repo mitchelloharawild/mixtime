@@ -75,10 +75,11 @@ provided with <code>at</code>.</p>
 
 
 <dt id="arg-at">at<a class="anchor" aria-label="anchor" href="#arg-at"></a></dt>
-<dd><p>Optional time point for context-dependent cardinality. Either a
-time point (e.g. a <code><a href="linear_time_helpers.html">yearmonth()</a></code> or <code>Date</code>), which is converted to the <code>y</code>
-chronon containing it, or the number of <code>y</code> chronons since the epoch. If <code>y</code>
-is omitted, the chronon of <code>at</code> is used.</p></dd>
+<dd><p>Optional time point for context-dependent cardinality (e.g. a
+<code><a href="linear_time_helpers.html">yearmonth()</a></code>, <code><a href="linear_time_helpers.html">date()</a></code> or <code>Date</code>), which is measured in the <code>y</code> chronon
+containing it. If <code>y</code> is omitted, the chronon of <code>at</code> is used. Calendar
+methods instead receive the number of <code>y</code> chronons since the epoch, which
+has no time zone.</p></dd>
 
 
 <dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>
@@ -87,7 +88,8 @@ is omitted, the chronon of <code>at</code> is used.</p></dd>
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
-    <p>Numeric describing how many <code>x</code> time granules fit into <code>y</code> at time <code>at</code>.</p>
+    <p>Numeric describing how many <code>x</code> time granules fit into <code>y</code> at time <code>at</code>,
+with one value for each time point in <code>at</code>.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
@@ -101,6 +103,9 @@ in an hour.</p>
 calendar systems (e.g., Gregorian calendar days to Chinese calendar days),
 then that method can be used to convert times at any granularity between the
 two systems.</p>
+<p>The time zone of <code>at</code> is used if <code>y</code> doesn't have one, so that daylight saving
+and other changes of UTC offset are included in the result. Units shorter
+than a day are counted by the time that elapses.</p>
     </div>
 
     <div class="section level2">
@@ -138,6 +143,12 @@ two systems.</p>
 <span class="r-in"><span>  <span class="va">cal_gregorian</span><span class="op">$</span><span class="fu">day</span><span class="op">(</span><span class="fl">1L</span><span class="op">)</span>, at <span class="op">=</span> <span class="fu"><a href="linear_time_helpers.html">yearmonth</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/as.Date.html" class="external-link">as.Date</a></span><span class="op">(</span><span class="st">"2024-02-01"</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] 29</span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># There are 23 hours in the day that daylight saving starts</span></span></span>
+<span class="r-in"><span><span class="fu">chronon_cardinality</span><span class="op">(</span></span></span>
+<span class="r-in"><span>  <span class="va">cal_gregorian</span><span class="op">$</span><span class="fu">hour</span><span class="op">(</span><span class="fl">1L</span><span class="op">)</span>, at <span class="op">=</span> <span class="fu"><a href="linear_time_helpers.html">date</a></span><span class="op">(</span><span class="st">"2024-03-10"</span>, tz <span class="op">=</span> <span class="st">"America/New_York"</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] 23</span>
 <span class="r-in"><span></span></span>
 </code></pre></div>
     </div>

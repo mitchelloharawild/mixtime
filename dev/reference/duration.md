@@ -11,7 +11,7 @@ in time.
 duration(
   data,
   chronon = time_chronon(data),
-  discrete = NULL,
+  discrete = !length(data) || any(time_is_discrete(data)),
   calendar = time_calendar(data)
 )
 ```
@@ -20,7 +20,9 @@ duration(
 
 - data:
 
-  A time vector of duration magnitudes, or an existing `duration()`
+  A time vector of duration magnitudes, or an existing `duration()`,
+  [base::difftime](https://rdrr.io/r/base/difftime.html) or
+  [`lubridate::period()`](https://lubridate.tidyverse.org/reference/period.html)
   vector to convert to `chronon` granules.
 
 - chronon:
@@ -33,9 +35,11 @@ duration(
 
 - discrete:
 
-  Logical. If `TRUE` (default), returns integer durations counting whole
-  granules, rounding towards zero (discrete time model). If `FALSE`,
-  returns fractional durations (continuous time model).
+  Logical. If `TRUE`, returns integer durations counting whole granules,
+  rounding towards zero (discrete time domain). If `FALSE`, returns
+  fractional durations (continuous time domain). Defaults to the domain
+  of `data`, see
+  [`time_domain()`](https://pkg.mitchelloharawild.com/mixtime/dev/reference/time_domain.md).
 
 - calendar:
 
@@ -79,4 +83,12 @@ duration(days(4), cal_isoweek$week(1L), discrete = FALSE)
 duration(days(4), cal_isoweek$week(1L), discrete = TRUE)
 #> <mixtime[1]>
 #> [1] 0 weeks
+
+# Durations from other packages
+duration(as.difftime(c(12, 36), units = "hours"))
+#> <mixtime[2]>
+#> [1] 12 hours 36 hours
+duration(as.difftime(36, units = "hours"), cal_gregorian$day(1L), discrete = FALSE)
+#> <mixtime[1]>
+#> [1] 1.5 days
 ```

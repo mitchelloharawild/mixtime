@@ -53,7 +53,7 @@ Durations represent a fixed span of time measured in a given time granule
     <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">duration</span><span class="op">(</span></span>
 <span>  <span class="va">data</span>,</span>
 <span>  chronon <span class="op">=</span> <span class="fu"><a href="time_chronon.html">time_chronon</a></span><span class="op">(</span><span class="va">data</span><span class="op">)</span>,</span>
-<span>  discrete <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  discrete <span class="op">=</span> <span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="va">data</span><span class="op">)</span> <span class="op">||</span> <span class="fu"><a href="https://rdrr.io/r/base/any.html" class="external-link">any</a></span><span class="op">(</span><span class="fu"><a href="time_domain.html">time_is_discrete</a></span><span class="op">(</span><span class="va">data</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>  calendar <span class="op">=</span> <span class="fu"><a href="time_calendar.html">time_calendar</a></span><span class="op">(</span><span class="va">data</span><span class="op">)</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
@@ -64,7 +64,8 @@ Durations represent a fixed span of time measured in a given time granule
 
 <dl><dt id="arg-data">data<a class="anchor" aria-label="anchor" href="#arg-data"></a></dt>
 <dd><p>A time vector of duration magnitudes, or an existing
-<code>duration()</code> vector to convert to <code>chronon</code> granules.</p></dd>
+<code>duration()</code>, <a href="https://rdrr.io/r/base/difftime.html" class="external-link">base::difftime</a> or <code><a href="https://lubridate.tidyverse.org/reference/period.html" class="external-link">lubridate::period()</a></code> vector to convert to
+<code>chronon</code> granules.</p></dd>
 
 
 <dt id="arg-chronon">chronon<a class="anchor" aria-label="anchor" href="#arg-chronon"></a></dt>
@@ -76,9 +77,10 @@ in the context of <code>calendar</code>. Use unquoted expressions like <code>mon
 
 
 <dt id="arg-discrete">discrete<a class="anchor" aria-label="anchor" href="#arg-discrete"></a></dt>
-<dd><p>Logical. If <code>TRUE</code> (default), returns integer durations
-counting whole granules, rounding towards zero (discrete time model). If
-<code>FALSE</code>, returns fractional durations (continuous time model).</p></dd>
+<dd><p>Logical. If <code>TRUE</code>, returns integer durations counting whole
+granules, rounding towards zero (discrete time domain). If <code>FALSE</code>, returns
+fractional durations (continuous time domain). Defaults to the domain of
+<code>data</code>, see <code><a href="time_domain.html">time_domain()</a></code>.</p></dd>
 
 
 <dt id="arg-calendar">calendar<a class="anchor" aria-label="anchor" href="#arg-calendar"></a></dt>
@@ -118,6 +120,14 @@ counting whole granules, rounding towards zero (discrete time model). If
 <span class="r-in"><span><span class="fu">duration</span><span class="op">(</span><span class="fu"><a href="duration_helpers.html">days</a></span><span class="op">(</span><span class="fl">4</span><span class="op">)</span>, <span class="va">cal_isoweek</span><span class="op">$</span><span class="fu">week</span><span class="op">(</span><span class="fl">1L</span><span class="op">)</span>, discrete <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> &lt;mixtime[1]&gt;</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] 0 weeks</span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># Durations from other packages</span></span></span>
+<span class="r-in"><span><span class="fu">duration</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/difftime.html" class="external-link">as.difftime</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">12</span>, <span class="fl">36</span><span class="op">)</span>, units <span class="op">=</span> <span class="st">"hours"</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> &lt;mixtime[2]&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] 12 hours 36 hours</span>
+<span class="r-in"><span><span class="fu">duration</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/difftime.html" class="external-link">as.difftime</a></span><span class="op">(</span><span class="fl">36</span>, units <span class="op">=</span> <span class="st">"hours"</span><span class="op">)</span>, <span class="va">cal_gregorian</span><span class="op">$</span><span class="fu">day</span><span class="op">(</span><span class="fl">1L</span><span class="op">)</span>, discrete <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> &lt;mixtime[1]&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] 1.5 days</span>
 <span class="r-in"><span></span></span>
 </code></pre></div>
     </div>

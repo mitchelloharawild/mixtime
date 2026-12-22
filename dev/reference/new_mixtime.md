@@ -20,5 +20,6 @@ new_mixtime(x = mt_linear())
 
 ## Value
 
-A `mixtime` object, which allows mixed-type time vectors to coexist in a
-single vector.
+A `mixtime` object. Its elements can have different granularities, but
+share one [mode of
+time](https://pkg.mitchelloharawild.com/mixtime/dev/reference/time_mode.md).

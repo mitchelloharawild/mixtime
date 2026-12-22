@@ -57,7 +57,7 @@ like <code><a href="cyclical_time_helpers.html">day_of_week()</a></code> or <cod
 <span>  <span class="va">data</span>,</span>
 <span>  chronon <span class="op">=</span> <span class="fu"><a href="time_chronon.html">time_chronon</a></span><span class="op">(</span><span class="va">data</span><span class="op">)</span>,</span>
 <span>  cycle <span class="op">=</span> <span class="fu"><a href="time_cycle.html">time_cycle</a></span><span class="op">(</span><span class="va">data</span><span class="op">)</span>,</span>
-<span>  discrete <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>  discrete <span class="op">=</span> <span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="va">data</span><span class="op">)</span> <span class="op">||</span> <span class="fu"><a href="https://rdrr.io/r/base/any.html" class="external-link">any</a></span><span class="op">(</span><span class="fu"><a href="time_domain.html">time_is_discrete</a></span><span class="op">(</span><span class="va">data</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>  calendar <span class="op">=</span> <span class="fu"><a href="time_calendar.html">time_calendar</a></span><span class="op">(</span><span class="va">data</span><span class="op">)</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
@@ -71,7 +71,8 @@ like <code><a href="cyclical_time_helpers.html">day_of_week()</a></code> or <cod
 enclosing cycle), counted the way the chronon is
 displayed (e.g. <code>3</code> is March for months of the year, <code>0</code> is midnight
 for seconds of the day). Positions beyond the longest possible cycle
-(e.g. day 32 of a month) are <code>NA</code>.</p></li>
+(e.g. day 32 of a month) are <code>NA</code>. Whole numbers are discrete by default,
+and any fraction makes them continuous.</p></li>
 <li><p>Character strings (parsed as dates/times)</p></li>
 <li><p>Date or POSIXct objects</p></li>
 <li><p>Other time objects</p></li>
@@ -92,9 +93,10 @@ unquoted expressions like <code>week(1L)</code> or <code>year(1L)</code>.</p></d
 
 
 <dt id="arg-discrete">discrete<a class="anchor" aria-label="anchor" href="#arg-discrete"></a></dt>
-<dd><p>Logical. If <code>TRUE</code> (default), returns integer positions within
-the cycle (discrete time model). If <code>FALSE</code>, returns fractional positions
-allowing representation of fractional time chronons (continuous time model).</p></dd>
+<dd><p>Logical. If <code>TRUE</code>, returns integer positions within the cycle
+(discrete time domain). If <code>FALSE</code>, returns fractional positions allowing
+representation of fractional time chronons (continuous time domain).
+Defaults to the domain of <code>data</code>, see <code><a href="time_domain.html">time_domain()</a></code>.</p></dd>
 
 
 <dt id="arg-calendar">calendar<a class="anchor" aria-label="anchor" href="#arg-calendar"></a></dt>
@@ -196,7 +198,7 @@ See <a href="mt_cyclical_free-arithmetic.html">mt_cyclical_free-arithmetic</a> a
 <span class="r-in"><span>  cycle <span class="op">=</span> <span class="fu">day</span><span class="op">(</span><span class="fl">1L</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> &lt;mixtime[1]&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1] 01:14:09</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] 13:03:35 63.2%</span>
 <span class="r-in"><span><span class="co">#' # Underspecified cyclical time from positions</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="cyclical_time_helpers.html">month_of_year</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">3</span>, <span class="fl">12</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span> <span class="fl">1</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> &lt;mixtime[2]&gt;</span>

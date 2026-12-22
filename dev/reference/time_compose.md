@@ -40,10 +40,11 @@ time_compose(
 
 - discrete:
 
-  Logical. If `TRUE` (default), returns integer chronons since Unix
-  epoch (discrete time model). If `FALSE`, returns fractional chronons
+  Logical. If `TRUE`, returns integer chronons since Unix epoch
+  (discrete time domain). If `FALSE`, returns fractional chronons
   allowing representation of fractional time granules (continuous time
-  model).
+  domain). Defaults to the domain of `data`, see
+  [`time_domain()`](https://pkg.mitchelloharawild.com/mixtime/dev/reference/time_domain.md).
 
 - calendar:
 

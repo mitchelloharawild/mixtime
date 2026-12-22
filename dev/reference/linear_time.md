@@ -14,7 +14,7 @@ or
 linear_time(
   data,
   chronon = time_chronon(data),
-  discrete = TRUE,
+  discrete = !length(data) || any(time_is_discrete(data)),
   calendar = time_calendar(data)
 )
 ```
@@ -44,10 +44,11 @@ linear_time(
 
 - discrete:
 
-  Logical. If `TRUE` (default), returns integer chronons since Unix
-  epoch (discrete time model). If `FALSE`, returns fractional chronons
+  Logical. If `TRUE`, returns integer chronons since Unix epoch
+  (discrete time domain). If `FALSE`, returns fractional chronons
   allowing representation of fractional time granules (continuous time
-  model).
+  domain). Defaults to the domain of `data`, see
+  [`time_domain()`](https://pkg.mitchelloharawild.com/mixtime/dev/reference/time_domain.md).
 
 - calendar:
 
@@ -88,7 +89,7 @@ linear_time(
   chronon = hour(1L)
 )
 #> <mixtime[1]>
-#> [1] 2026-12-22 01h
+#> [1] 2026-12-22 13h 6.1%
 
 # Monthly time
 linear_time(
@@ -104,7 +105,7 @@ linear_time(Sys.time(), chronon = day(1L), discrete = TRUE)
 #> [1] 2026-12-22
 linear_time(Sys.time(), chronon = day(1L), discrete = FALSE)
 #> <mixtime[1]>
-#> [1] 2026-12-22 5.2%
+#> [1] 2026-12-22 54.4%
 
 # ISO week calendar with week-day structure
 linear_time(

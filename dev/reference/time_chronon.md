@@ -38,7 +38,10 @@ between observations, in the same way as a tsibble's interval. For
 example, hourly datetimes have a 1 hour chronon rather than 1 second. A
 multiple of a unit (e.g. 3 hours) is only used if every observation
 falls on a boundary of that chronon; otherwise a single unit is used so
-that no information is lost when converting.
+that no information is lost when converting. Datetimes with fractional
+seconds have a 1 second chronon, and
+[`mixtime()`](https://pkg.mitchelloharawild.com/mixtime/dev/reference/mixtime.md)
+converts them to continuous time.
 
 ## Examples
 

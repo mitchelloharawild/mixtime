@@ -14,16 +14,182 @@
   [`format()`](https://rdrr.io/r/base/format.html) of a single value
   about 4x faster, and
   [`cyclical_time()`](https://pkg.mitchelloharawild.com/mixtime/dev/reference/cyclical_time.md)
-  about 3-7x faster. mixtime now requires vecvec (\>= 2.0.0.9000).
+  about 3-7x faster. Differences between time points (e.g. `x - y` and
+  [`diff()`](https://rdrr.io/r/base/diff.html)) are about 2x faster.
+  mixtime now requires vecvec (\>= 2.0.0.9000).
 
 - Converting time zone aware time points to and from instants is 2-5x
   faster.
 
+- Added [`as.POSIXlt()`](https://rdrr.io/r/base/as.POSIXlt.html) for
+  linear time, which lubridate’s accessors also use
+  (e.g. [`lubridate::year()`](https://lubridate.tidyverse.org/reference/year.html),
+  [`lubridate::month()`](https://lubridate.tidyverse.org/reference/month.html)
+  and
+  [`lubridate::hour()`](https://lubridate.tidyverse.org/reference/hour.html)).
+
+- [`as.POSIXct()`](https://rdrr.io/r/base/as.POSIXlt.html) accepts time
+  without a time zone (e.g. `date("2020-01-01")`). Its local time is
+  kept, in UTC unless `tz` is provided.
+
+- Added [`mean()`](https://rdrr.io/r/base/mean.html),
+  [`median()`](https://rdrr.io/r/stats/median.html),
+  [`quantile()`](https://rdrr.io/r/stats/quantile.html) and
+  [`summary()`](https://rdrr.io/r/base/summary.html) methods for linear
+  time and durations
+  ([\#15](https://github.com/mitchelloharawild/mixtime/issues/15)). The
+  mean is continuous time, and discrete times are weighted by the
+  duration they span. [`summary()`](https://rdrr.io/r/base/summary.html)
+  of a data frame or tsibble containing mixtimes now works.
+
+- Whole numbers compared with discrete linear time are now read as
+  discrete, so `year(x) == 2020` is the same as `year(x) == 2020L`.
+  Numbers with a fraction, and any numbers compared with continuous
+  time, are still instants.
+
+- Numbers compared with located cyclical time are now positions within
+  the cycle, as displayed. For example, `month_of_year(x) == 4` is
+  `TRUE` for April, matching `month_of_year(x) == month_of_year(4)`.
+  They were counted from 1970, so `month_of_year(x) == 4L` was `TRUE`
+  for May. `%in%` reads numbers in the same way, so
+  `month_of_year(x) %in% 4:6` finds April to June.
+
+- Added
+  [`time_mode()`](https://pkg.mitchelloharawild.com/mixtime/dev/reference/time_mode.md),
+  a generic which identifies whether time is linear, cyclical (located
+  or underspecified) or a duration. Other packages can add methods for
+  [`mixtime()`](https://pkg.mitchelloharawild.com/mixtime/dev/reference/mixtime.md)
+  to use the mode of their time classes.
+
+  - [`mixtime()`](https://pkg.mitchelloharawild.com/mixtime/dev/reference/mixtime.md)
+    keeps underspecified cyclical time, such as
+    `mixtime(month_of_year(3))`. It was located in 1970. Converting it
+    to a longer cycle, or where the result depends on the unknown cycle,
+    is an error.
+  - Converting underspecified cyclical time to linear time is an error,
+    such as `yearmonth(month_of_year(3))` or
+    `linear_time(hms::hms(3600))`. It was located in 1970.
+  - [`duration()`](https://pkg.mitchelloharawild.com/mixtime/dev/reference/duration.md)
+    accepts [`hms::hms()`](https://hms.tidyverse.org/reference/hms.html)
+    times within a day.
+  - [`time_is_linear()`](https://pkg.mitchelloharawild.com/mixtime/dev/reference/is_time.md)
+    is `TRUE` for other linear time classes (e.g. `Date`).
+
+- All elements of a mixtime now share one mode of time: linear, located
+  cyclical, underspecified cyclical or duration. Combining different
+  modes is an error, such as `c(yearmonth(x), months(1L))`. These have
+  no common order or distance, and some operations on them gave
+  incorrect results (e.g. [`mean()`](https://rdrr.io/r/base/mean.html)).
+  Different granularities, time zones and calendars can still be
+  combined.
+
+- Numbers combined with or assigned into a mixtime of a single type are
+  read in its time unit, so `c(months(1L), 5L)` is 1 and 5 months. They
+  had no time unit. It is an error if the mixtime has several types, is
+  located cyclical time, or is discrete and the number has a fraction.
+
+- Added
+  [`time_domain()`](https://pkg.mitchelloharawild.com/mixtime/dev/reference/time_domain.md),
+  a generic which identifies whether time is discrete (spans) or
+  continuous (instants), with
+  [`time_is_discrete()`](https://pkg.mitchelloharawild.com/mixtime/dev/reference/time_domain.md)
+  and
+  [`time_is_continuous()`](https://pkg.mitchelloharawild.com/mixtime/dev/reference/time_domain.md).
+  [`mixtime()`](https://pkg.mitchelloharawild.com/mixtime/dev/reference/mixtime.md),
+  [`linear_time()`](https://pkg.mitchelloharawild.com/mixtime/dev/reference/linear_time.md),
+  [`cyclical_time()`](https://pkg.mitchelloharawild.com/mixtime/dev/reference/cyclical_time.md)
+  and
+  [`duration()`](https://pkg.mitchelloharawild.com/mixtime/dev/reference/duration.md)
+  now keep the time domain of their data by default.
+
+  - Datetimes with fractional seconds are continuous, which keeps their
+    full precision. They were rounded down, usually to whole seconds, or
+    gave an error. This includes
+    [`Sys.time()`](https://rdrr.io/r/base/Sys.time.html).
+  - Continuous time stays continuous. It was made discrete by
+    [`mixtime()`](https://pkg.mitchelloharawild.com/mixtime/dev/reference/mixtime.md).
+  - Use `discrete = TRUE` to convert to discrete time. Functions for
+    specific units
+    (e.g. [`datetime()`](https://pkg.mitchelloharawild.com/mixtime/dev/reference/linear_time_helpers.md)
+    and
+    [`yearmonth()`](https://pkg.mitchelloharawild.com/mixtime/dev/reference/linear_time_helpers.md))
+    are still discrete by default.
+
+- Added
+  [`time_gaps()`](https://pkg.mitchelloharawild.com/mixtime/dev/reference/time_gaps.md)
+  to find the gaps in a time vector, and
+  [`time_is_ordered()`](https://pkg.mitchelloharawild.com/mixtime/dev/reference/time_gaps.md)
+  to check that it is strictly increasing.
+
+- [`chronon_cardinality()`](https://pkg.mitchelloharawild.com/mixtime/dev/reference/chronon_cardinality.md)
+  includes time zone transitions when `at` is a time point (e.g. a day
+  has 23 hours when daylight saving starts).
+
 ### Bug fixes
+
+- Time read back from a file (e.g. with
+  [`readRDS()`](https://rdrr.io/r/base/readRDS.html)) equals new time in
+  [`unique()`](https://rdrr.io/r/base/unique.html),
+  [`vctrs::vec_match()`](https://vctrs.r-lib.org/reference/vec_match.html)
+  and duplicate checks. Combining them with
+  [`c()`](https://rdrr.io/r/base/c.html) also keeps a single chronon,
+  which requires vecvec (\>= 2.1.0.9000).
+
+- Missing values combined with a mixtime take its type. They were linear
+  time, so `sort(c(months(1L), NA))` was an error.
+
+- [`mixtime()`](https://pkg.mitchelloharawild.com/mixtime/dev/reference/mixtime.md)
+  keeps durations as durations, rather than reading them as time since
+  1970 (e.g. `mixtime(days(1:3))`). `difftime` and
+  [`lubridate::period()`](https://lubridate.tidyverse.org/reference/period.html)
+  vectors are now converted to durations by
+  [`mixtime()`](https://pkg.mitchelloharawild.com/mixtime/dev/reference/mixtime.md),
+  [`as_mixtime()`](https://pkg.mitchelloharawild.com/mixtime/dev/reference/as_mixtime.md)
+  and
+  [`duration()`](https://pkg.mitchelloharawild.com/mixtime/dev/reference/duration.md)
+  ([\#69](https://github.com/mitchelloharawild/mixtime/issues/69)).
+
+- [`hms::hms()`](https://hms.tidyverse.org/reference/hms.html) times are
+  now an underspecified time of day in
+  [`mixtime()`](https://pkg.mitchelloharawild.com/mixtime/dev/reference/mixtime.md)
+  and
+  [`as_mixtime()`](https://pkg.mitchelloharawild.com/mixtime/dev/reference/as_mixtime.md),
+  rather than a time on 1 January 1970. If any are outside of a day
+  (e.g. 25 hours), they are durations in seconds instead of wrapping
+  around. Fractional seconds are kept.
+
+- Fixed [`format()`](https://rdrr.io/r/base/format.html) of continuous
+  underspecified cyclical time, such as
+  `time_of_day(1.5, discrete = FALSE)`.
+
+- Fixed the position of continuous cyclical time, which counted its
+  fraction twice. 01:00:00.5 is now 3600.5 seconds into the day, not
+  3601, which affects comparisons and
+  [`as.numeric()`](https://rdrr.io/r/base/numeric.html).
+
+- `NA` is accepted when creating linear time (e.g. `yearmonth(NA)`), as
+  it was for cyclical time.
 
 - Adding seconds to time zone aware time points now adds real time, as
   minutes and hours do. Adding 1 second to 01:59:59 when daylight saving
   starts gives 03:00:00, not 01:00:00.
+
+- [`seq()`](https://rdrr.io/r/base/seq.html) with a number for `by` now
+  steps by that many chronons, as `x + by` does.
+
+  - Chronons of more than one unit no longer give an error, or steps of
+    the wrong size for continuous time (e.g. `by = 1L` for half-hourly
+    time is 30 minutes, not 1 minute).
+  - Hourly time in `"Australia/Lord_Howe"` no longer repeats and skips
+    hours after its half-hour daylight saving changes.
+  - Days no longer repeat when a time zone skips one (e.g. 30 December
+    2011 in `"Pacific/Apia"`).
+  - Whole steps of discrete time are also about 3-5x faster.
+
+- [`is.unsorted()`](https://rdrr.io/r/base/is.unsorted.html) now checks
+  the order of mixed chronons, using the same order as
+  [`sort()`](https://rdrr.io/r/base/sort.html). Previously they could be
+  reported as sorted when they weren’t.
 
 - The `loc()` helper of `time_format()` no longer fails for chronons
   without a location.
@@ -51,6 +217,15 @@
   As a result, the stored values of such time points can differ from
   earlier versions after these changes (e.g. days in `"Pacific/Apia"`
   after 2011).
+
+- [`chronon_cardinality()`](https://pkg.mitchelloharawild.com/mixtime/dev/reference/chronon_cardinality.md)
+  with a time point `at` now uses the correct time when `x` is the
+  coarser unit (e.g. a day is 1/29 of February 2024).
+
+- Comparisons between different time units and
+  [`time_is_complete_at()`](https://pkg.mitchelloharawild.com/mixtime/dev/reference/time_is_complete_at.md)
+  now use the real length of a day (or longer) with a time zone
+  transition, rather than assuming that every day has 24 hours.
 
 ## mixtime 0.5.2
 

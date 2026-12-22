@@ -81,6 +81,14 @@ Functions for manipulating and transforming time vectors.
   : Generate sequences of mixtime values
 - [`time_shift()`](https://pkg.mitchelloharawild.com/mixtime/dev/reference/time_shift.md)
   : Shift time points by a duration
+- [`time_gaps()`](https://pkg.mitchelloharawild.com/mixtime/dev/reference/time_gaps.md)
+  [`time_is_ordered()`](https://pkg.mitchelloharawild.com/mixtime/dev/reference/time_gaps.md)
+  : Find gaps in time
+- [`mean(`*`<mixtime::mixtime>`*`)`](https://pkg.mitchelloharawild.com/mixtime/dev/reference/mixtime-summary.md)
+  [`quantile(`*`<mixtime::mixtime>`*`)`](https://pkg.mitchelloharawild.com/mixtime/dev/reference/mixtime-summary.md)
+  [`median(`*`<mixtime::mixtime>`*`)`](https://pkg.mitchelloharawild.com/mixtime/dev/reference/mixtime-summary.md)
+  [`summary(`*`<mixtime::mixtime>`*`)`](https://pkg.mitchelloharawild.com/mixtime/dev/reference/mixtime-summary.md)
+  : Averages and quantiles of time
 - [`time_round()`](https://pkg.mitchelloharawild.com/mixtime/dev/reference/time_round.md)
   [`time_ceiling()`](https://pkg.mitchelloharawild.com/mixtime/dev/reference/time_round.md)
   [`time_floor()`](https://pkg.mitchelloharawild.com/mixtime/dev/reference/time_round.md)
@@ -330,6 +338,12 @@ Functions for accessing the components of mixtime objects.
   : Obtain the calendar of a time object
 - [`time_chronon()`](https://pkg.mitchelloharawild.com/mixtime/dev/reference/time_chronon.md)
   : Obtain the chronon of a time object
+- [`time_domain()`](https://pkg.mitchelloharawild.com/mixtime/dev/reference/time_domain.md)
+  [`time_is_discrete()`](https://pkg.mitchelloharawild.com/mixtime/dev/reference/time_domain.md)
+  [`time_is_continuous()`](https://pkg.mitchelloharawild.com/mixtime/dev/reference/time_domain.md)
+  : Identify the domain of time
+- [`time_mode()`](https://pkg.mitchelloharawild.com/mixtime/dev/reference/time_mode.md)
+  : Identify the mode of time
 - [`time_cycle()`](https://pkg.mitchelloharawild.com/mixtime/dev/reference/time_cycle.md)
   : Obtain the cycle of a time object
 

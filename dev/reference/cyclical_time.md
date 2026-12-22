@@ -15,7 +15,7 @@ cyclical_time(
   data,
   chronon = time_chronon(data),
   cycle = time_cycle(data),
-  discrete = TRUE,
+  discrete = !length(data) || any(time_is_discrete(data)),
   calendar = time_calendar(data)
 )
 ```
@@ -30,7 +30,8 @@ cyclical_time(
     enclosing cycle), counted the way the chronon is displayed (e.g. `3`
     is March for months of the year, `0` is midnight for seconds of the
     day). Positions beyond the longest possible cycle (e.g. day 32 of a
-    month) are `NA`.
+    month) are `NA`. Whole numbers are discrete by default, and any
+    fraction makes them continuous.
 
   - Character strings (parsed as dates/times)
 
@@ -53,10 +54,11 @@ cyclical_time(
 
 - discrete:
 
-  Logical. If `TRUE` (default), returns integer positions within the
-  cycle (discrete time model). If `FALSE`, returns fractional positions
+  Logical. If `TRUE`, returns integer positions within the cycle
+  (discrete time domain). If `FALSE`, returns fractional positions
   allowing representation of fractional time chronons (continuous time
-  model).
+  domain). Defaults to the domain of `data`, see
+  [`time_domain()`](https://pkg.mitchelloharawild.com/mixtime/dev/reference/time_domain.md).
 
 - calendar:
 
@@ -181,7 +183,7 @@ cyclical_time(
   cycle = day(1L)
 )
 #> <mixtime[1]>
-#> [1] 01:14:09
+#> [1] 13:03:35 63.2%
 #' # Underspecified cyclical time from positions
 month_of_year(c(3, 12)) + 1
 #> <mixtime[2]>

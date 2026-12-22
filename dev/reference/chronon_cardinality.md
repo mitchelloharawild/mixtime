@@ -25,12 +25,13 @@ chronon_cardinality(x, y = chronon_glb(at), at = NULL, ...)
 
 - at:
 
-  Optional time point for context-dependent cardinality. Either a time
-  point (e.g. a
-  [`yearmonth()`](https://pkg.mitchelloharawild.com/mixtime/dev/reference/linear_time_helpers.md)
-  or `Date`), which is converted to the `y` chronon containing it, or
-  the number of `y` chronons since the epoch. If `y` is omitted, the
-  chronon of `at` is used.
+  Optional time point for context-dependent cardinality (e.g. a
+  [`yearmonth()`](https://pkg.mitchelloharawild.com/mixtime/dev/reference/linear_time_helpers.md),
+  [`date()`](https://pkg.mitchelloharawild.com/mixtime/dev/reference/linear_time_helpers.md)
+  or `Date`), which is measured in the `y` chronon containing it. If `y`
+  is omitted, the chronon of `at` is used. Calendar methods instead
+  receive the number of `y` chronons since the epoch, which has no time
+  zone.
 
 - ...:
 
@@ -38,7 +39,8 @@ chronon_cardinality(x, y = chronon_glb(at), at = NULL, ...)
 
 ## Value
 
-Numeric describing how many `x` time granules fit into `y` at time `at`.
+Numeric describing how many `x` time granules fit into `y` at time `at`,
+with one value for each time point in `at`.
 
 ## Details
 
@@ -53,6 +55,10 @@ If a method is defined for converting between time units of different
 calendar systems (e.g., Gregorian calendar days to Chinese calendar
 days), then that method can be used to convert times at any granularity
 between the two systems.
+
+The time zone of `at` is used if `y` doesn't have one, so that daylight
+saving and other changes of UTC offset are included in the result. Units
+shorter than a day are counted by the time that elapses.
 
 ## Examples
 
@@ -90,4 +96,10 @@ chronon_cardinality(
   cal_gregorian$day(1L), at = yearmonth(as.Date("2024-02-01"))
 )
 #> [1] 29
+
+# There are 23 hours in the day that daylight saving starts
+chronon_cardinality(
+  cal_gregorian$hour(1L), at = date("2024-03-10", tz = "America/New_York")
+)
+#> [1] 23
 ```

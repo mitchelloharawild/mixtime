@@ -65,5 +65,5 @@ linear_time(
   chronon = hour(1L)
 )
 #> <mixtime[1]>
-#> [1] 2026-12-22 01h
+#> [1] 2026-12-22 13h 5.9%
 ```
