@@ -86,3 +86,11 @@ test_that("linear_time() with mixtime inputs", {
     year(1970L)
   )
 })
+test_that("logical NA is missing time", {
+  for (fn in list(year, yearquarter, yearmonth, yearweek, date, datetime)) {
+    expect_equal(fn(NA), fn(NA_integer_))
+    expect_equal(fn(c(NA, NA)), fn(c(NA_integer_, NA)))
+    expect_equal(length(fn(logical())), 0L)
+    expect_error(fn(TRUE))
+  }
+})

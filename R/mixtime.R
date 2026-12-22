@@ -69,6 +69,9 @@ mixtime <- function(data, chronon = time_chronon(data), cycle = time_cycle(data)
   # properties and doesn't need to inherit them from chronon_glb(data).
   chronon_from_data <- missing(chronon)
 
+  # An all-NA logical (e.g. an empty column read from a file) is missing time
+  if (is.logical(data) && all(is.na(data))) data <- rep(NA_integer_, length(data))
+
   # Durations stay as durations, unless a cycle is requested
   data <- as_duration(data)
   is_duration <- missing(cycle) && is_duration_mixtime(data)

@@ -42,6 +42,9 @@
   twice. 01:00:00.5 is now 3600.5 seconds into the day, not 3601, which affects
   comparisons and `as.numeric()`.
 
+* `NA` is accepted when creating linear time (e.g. `yearmonth(NA)`), as it was
+  for cyclical time.
+
 * Adding seconds to time zone aware time points now adds real time, as minutes
   and hours do. Adding 1 second to 01:59:59 when daylight saving starts gives
   03:00:00, not 01:00:00.
