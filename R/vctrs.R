@@ -131,6 +131,15 @@ mt_cast_to_Date <- function(x, to, ...) {
   vec_restore(chronon_convert(x, cal_gregorian$day(1L, tz = NA_character_)), to)
 }
 mt_cast_to_POSIXct <- function(x, to, ...) {
+  chronon <- attr(x, "chronon")
+  if (inherits(chronon, "mixtime::mt_tz_unit") && is.na(chronon@tz)) {
+    # Read naive time as the local time in the time zone of `to`
+    tz <- attr(to, "tzone") %||% ""
+    if (!nzchar(tz[1L])) tz <- Sys.timezone()
+    local <- chronon_convert(x, cal_gregorian$second(1L, tz = NA_character_), discrete = FALSE)
+    second <- cal_gregorian$second(1L, tz = tz[1L])
+    return(vec_restore(chronon_to_utc(second, chronon_from_local(second, local)$value), to))
+  }
   vec_restore(chronon_convert(x, cal_gregorian$second(1L, tz = "UTC"), discrete = FALSE), to)
 }
 

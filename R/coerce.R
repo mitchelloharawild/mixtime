@@ -61,6 +61,13 @@ S7::method(as.POSIXct, class_mixtime) <- function(x, tz = posixct_tz(x), ...) {
   vecvec::unvecvec(x, ptype = vctrs::new_datetime(tzone = tz))
 }
 
+#' @method as.POSIXlt mixtime::mixtime
+#' @export
+`as.POSIXlt.mixtime::mixtime` <- function(x, tz = posixct_tz(x), ...) as.POSIXlt(as.POSIXct(x, tz = tz))
+#' @method as.POSIXlt mixtime::mt_linear
+#' @export
+`as.POSIXlt.mixtime::mt_linear` <- function(x, tz = posixct_tz(x), ...) as.POSIXlt(as.POSIXct(x, tz = tz))
+
 # The time zone of a POSIXct converted from `x` defaults to the chronon's own
 # zone, or UTC if `x` has several (or naive) time zones.
 posixct_tz <- function(x) {

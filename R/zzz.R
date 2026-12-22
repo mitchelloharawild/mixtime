@@ -31,6 +31,9 @@
   # inheritance). Arithmetic is handled by native S7 operator methods (see arithmetic.R).
   register_mt_vctrs()
 
+  # Time zone used by {lubridate}'s accessors (e.g. `lubridate::year()`)
+  register_s3_method("lubridate", "tz", "mixtime::mixtime", posixct_tz)
+
   # Calendars created while mixtime was built are found in its namespace
   calendar_registry <<- new.env(parent = emptyenv())
 

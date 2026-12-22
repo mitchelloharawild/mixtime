@@ -12,6 +12,12 @@
 
 * Converting time zone aware time points to and from instants is 2-5x faster.
 
+* Added `as.POSIXlt()` for linear time, which lubridate's accessors also use
+  (e.g. `lubridate::year()`, `lubridate::month()` and `lubridate::hour()`).
+
+* `as.POSIXct()` accepts time without a time zone (e.g. `date("2020-01-01")`).
+  Its local time is kept, in UTC unless `tz` is provided.
+
 * Added `time_domain()`, a generic which identifies whether time is discrete
   (spans) or continuous (instants), with `time_is_discrete()` and
   `time_is_continuous()`. `mixtime()`, `linear_time()`, `cyclical_time()` and
