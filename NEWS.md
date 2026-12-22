@@ -34,6 +34,29 @@
   so `month_of_year(x) == 4L` was `TRUE` for May. `%in%` reads numbers
   in the same way, so `month_of_year(x) %in% 4:6` finds April to June.
 
+* Added `time_mode()`, a generic which identifies whether time is linear,
+  cyclical (located or underspecified) or a duration. Other packages can add
+  methods for `mixtime()` to use the mode of their time classes.
+  * `mixtime()` keeps underspecified cyclical time, such as
+    `mixtime(month_of_year(3))`. It was located in 1970. Converting it to a
+    longer cycle, or where the result depends on the unknown cycle, is an error.
+  * Converting underspecified cyclical time to linear time is an error, such as
+    `yearmonth(month_of_year(3))` or `linear_time(hms::hms(3600))`. It was
+    located in 1970.
+  * `duration()` accepts `hms::hms()` times within a day.
+  * `time_is_linear()` is `TRUE` for other linear time classes (e.g. `Date`).
+
+* All elements of a mixtime now share one mode of time: linear, located cyclical,
+  underspecified cyclical or duration. Combining different modes is an error,
+  such as `c(yearmonth(x), months(1L))`. These have no common order or distance,
+  and some operations on them gave incorrect results (e.g. `mean()`). Different
+  granularities, time zones and calendars can still be combined.
+
+* Numbers combined with or assigned into a mixtime of a single type are read in
+  its time unit, so `c(months(1L), 5L)` is 1 and 5 months. They had no time unit.
+  It is an error if the mixtime has several types, is located cyclical time, or
+  is discrete and the number has a fraction.
+
 * Added `time_domain()`, a generic which identifies whether time is discrete
   (spans) or continuous (instants), with `time_is_discrete()` and
   `time_is_continuous()`. `mixtime()`, `linear_time()`, `cyclical_time()` and
@@ -52,6 +75,9 @@
   point (e.g. a day has 23 hours when daylight saving starts).
 
 ## Bug fixes
+
+* Missing values combined with a mixtime take its type. They were linear time, so
+  `sort(c(months(1L), NA))` was an error.
 
 * `mixtime()` keeps durations as durations, rather than reading them as time
   since 1970 (e.g. `mixtime(days(1:3))`). `difftime` and `lubridate::period()`

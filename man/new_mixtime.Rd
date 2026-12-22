@@ -10,7 +10,7 @@ new_mixtime(x = mt_linear())
 \item{x}{A mixtime time vector (e.g. created with \code{\link[=mt_linear]{mt_linear()}}) to wrap in a mixtime class.}
 }
 \value{
-A \code{mixtime} object, which allows mixed-type time vectors to coexist in a single vector.
+A \code{mixtime} object. Its elements can have different granularities, but share one \link[=time_mode]{mode of time}.
 }
 \description{
 Creates a \code{mixtime} vector, which can contain time points of different

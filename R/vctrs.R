@@ -14,23 +14,31 @@ time_valid <- function(x) {
   !inherits(try(time_chronon(x), silent = TRUE), "try-error")
 }
 
-vec_ptype2_mixtime <- function(x, y, ...) {
+vec_ptype2_mixtime <- function(x, y, ..., x_arg = "", y_arg = "") {
   x_is_time <- time_valid(x)
   y_is_time <- time_valid(y)
 
   if (!(x_is_time && y_is_time) && !(is.numeric(x) || is.numeric(y))) {
-    vctrs::stop_incompatible_type(x, y, x_arg = "", y_arg = "")
+    vctrs::stop_incompatible_type(x, y, x_arg = x_arg, y_arg = y_arg)
   }
 
   # Mixtime vectors hold differing time types side by side, so their common
   # type keeps every part type (see `vec_ptype_mixtime()`).
   if (is_mixtime(x) && is_mixtime(y)) {
-    return(new_mixtime_parts(c(x@x, y@x), integer()))
+    parts <- c(x@x, y@x)
+    modes <- time_mode_labels(parts)
+    if (length(modes) > 1L) {
+      vctrs::stop_incompatible_type(
+        x, y, x_arg = x_arg, y_arg = y_arg,
+        details = c(cli::format_inline("Can't mix modes of time ({modes})."), i = one_time_mode_details)
+      )
+    }
+    return(new_mixtime_parts(parts, integer()))
   }
 
-  # Numbers combined with free cyclical time are positions in its cycle.
-  if (is_mixtime(x) && is_bare_numeric(y)) return(mixtime_free_ptype(x) %||% mixtime_any())
-  if (is_mixtime(y) && is_bare_numeric(x)) return(mixtime_free_ptype(y) %||% mixtime_any())
+  # Numbers take the type of a single-typed mixtime
+  if (is_mixtime(x) && is_bare_numeric(y) && length(x@x) == 1L) return(vec_ptype(x))
+  if (is_mixtime(y) && is_bare_numeric(x) && length(y@x) == 1L) return(vec_ptype(y))
   mixtime_any()
 }
 
@@ -50,47 +58,62 @@ vec_ptype_mixtime <- function(x, ..., x_arg = "") {
 }
 
 vec_cast_to_mixtime <- function(x, to, ...) {
-  if (is_bare_numeric(x) && !is.null(free <- mixtime_free_part(to))) {
-    return(new_mixtime(vec_cast(x, free)))
+  if (is.object(x) || !(is.numeric(x) || is.logical(x))) return(mixtime(x))
+
+  # Missing values have no unit, so they suit any type of time
+  part <- if (length(to@x) == 1L) vec_ptype(to@x[[1L]])
+  if (all(is.na(x))) {
+    if (is.null(part)) return(new_mixtime_parts(i = rep(NA_integer_, length(x))))
+    return(new_mixtime(vctrs::vec_init(part, length(x))))
   }
-  mixtime(x)
+  if (is.logical(x)) return(mixtime(x))
+
+  # Other numbers are read in the unit of a single-typed mixtime
+  if (is.null(part)) {
+    cli::cli_abort(
+      c(
+        "Can't combine numbers with a {.cls mixtime} that doesn't have a single type of time.",
+        "i" = "Numbers are read in the time unit of the {.cls mixtime}, which is ambiguous here.",
+        "i" = "Convert the numbers to time first, e.g. {.code months(5L)} or {.code year(2025L)}."
+      ),
+      class = "mixtime_error_ambiguous_number",
+      call = NULL
+    )
+  }
+  if (S7_inherits(part, mt_cyclical)) {
+    cli::cli_abort(
+      c(
+        "Can't combine numbers with located cyclical time.",
+        "i" = "A number is only a position in the cycle, so which cycle it is in isn't known."
+      ),
+      class = "mixtime_error_ambiguous_number",
+      call = NULL
+    )
+  }
+  new_mixtime(vec_cast(vec_cast(x, vec_data(part), x_arg = "x"), part))
 }
 
 is_bare_numeric <- function(x) is.numeric(x) && !is.object(x)
 
-# The common free cyclical part type of a mixtime made only of free cyclical
-# time, or NULL if it has other (or incompatible) parts.
-mixtime_free_part <- function(x) {
-  if (!is_mixtime(x) || !length(x@x)) return(NULL)
-  if (!all(vapply(x@x, S7_inherits, logical(1L), mt_cyclical_free))) return(NULL)
-  tryCatch(
-    Reduce(vec_ptype2, lapply(x@x, vec_ptype)),
-    vctrs_error_incompatible_type = function(e) NULL
-  )
-}
-
-# An empty mixtime prototype holding that free cyclical part type.
-mixtime_free_ptype <- function(x) {
-  free <- mixtime_free_part(x)
-  if (is.null(free)) return(NULL)
-  new_mixtime(free)
-}
-
 # Mixtime vectors hold their parts side by side, so casting between them
-# changes only their form (see `vecvec_cast_form()`). Underspecified and located time can't stand in for each other, so a
-# cast that would leave them in place of the other is an error.
+# changes only their form (see `vecvec_cast_form()`).
 vec_cast_mixtime_mixtime <- function(x, to, ..., x_arg = "", to_arg = "") {
-  if (!length(to@x) || !length(x@x)) return(vecvec_cast_form(x, to, ...))
-  parts_are <- function(v, cls) vapply(v@x, S7_inherits, logical(1L), cls)
-  x_free <- parts_are(x, mt_cyclical_free)
-  if ((all(parts_are(to, mt_cyclical_free)) && !all(x_free)) ||
-      (all(parts_are(to, mt_cyclical)) && any(x_free))) {
+  modes <- time_mode_labels(c(x@x, to@x))
+  if (length(modes) > 1L) {
     vctrs::stop_incompatible_cast(
       x, to, x_arg = x_arg, to_arg = to_arg,
-      details = free_incompatible_details
+      details = cli::format_inline("Can't convert {modes[1L]} to {modes[2L]}.")
     )
   }
   vecvec_cast_form(x, to, ...)
+}
+
+# vctrs combines parts without the S7 validator, so check their modes here
+#' @importFrom vctrs vec_restore
+method(vec_restore, class_mixtime) <- function(x, to, ...) {
+  out <- utils::getS3method("vec_restore", "vecvec::vecvec", envir = asNamespace("vctrs"))(x, to, ...)
+  if (is.data.frame(x)) check_one_time_mode(out@x)
+  out
 }
 
 #' @importFrom vctrs vec_proxy_order
@@ -100,7 +123,7 @@ method(vec_proxy_order, class_mixtime) <- function(x, ...) {
 
 #' @importFrom vctrs vec_proxy_equal
 method(vec_proxy_equal, class_mixtime) <- function(x, ...) {
-  cycle <- if (identical(check_common_time_mode(x), "cyclical")) check_common_cycle(x)
+  cycle <- if (identical(time_mode(x), mt_cyclical)) check_common_cycle(x)
   data_frame(
     # Cyclical values are equal when they share a position within the cycle,
     # matching `==` on `mt_cyclical` (see `mt_cyclical-compare`) rather than the

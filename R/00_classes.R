@@ -289,6 +289,9 @@ granule_drop_tz <- function(x) {
 #' mixtime vectors. S3 methods can be defined using the `mixtime::mixtime` 
 #' class.
 #' 
+#' All elements of a mixtime share one [mode of time][time_mode()], but can have
+#' different granularities, time zones and calendars.
+#'
 #' When called as a constructor, its arguments are passed to the
 #' [vecvec::class_vecvec()] constructor:
 #'   * `x`: A list of `"mt_time"` vectors, see [mt_linear()] for details.
@@ -312,5 +315,11 @@ granule_drop_tz <- function(x) {
 #' @export
 class_mixtime <- S7::new_class(
   "mixtime",
-  parent = class_vecvec
+  parent = class_vecvec,
+  validator = function(self) {
+    modes <- time_mode_labels(self@x)
+    if (length(modes) > 1L) {
+      paste0("@x must share one mode of time, not ", paste(modes, collapse = " and "))
+    }
+  }
 )

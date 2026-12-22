@@ -559,3 +559,44 @@ S7::method(mean, mt_cyclical_free) <- function(x, ...) {
   res <- rlang::exec(seq.int, !!!arg)
   free_restore(ptype, res %% free_cycle_length(ptype))
 }
+
+# Convert underspecified cyclical time to positions of `chronon` in `cycle`,
+# which can't be longer than the cycle of `x`.
+cyclical_free_convert <- S7::new_generic("cyclical_free_convert", "x")
+
+method(cyclical_free_convert, class_mixtime) <- vecvec::vecvec_apply_fn(
+  cyclical_free_convert,
+  SIMPLIFY = TRUE
+)
+
+method(cyclical_free_convert, class_any) <- function(x, chronon, cycle, discrete = FALSE, ...) {
+  from <- granule_drop_tz(chronon_glb(x))
+  own <- granule_drop_tz(attr(time_cycle(x)@x[[1L]], "chronon"))
+  chronon <- granule_drop_tz(chronon)
+  cycle <- granule_drop_tz(cycle)
+  check_convert_determinate(x, from, chronon)
+
+  same_cycle <- granule_identical(cycle, own)
+  size <- tryCatch(
+    list(
+      chronon = chronon_cardinality(chronon, from),
+      cycle = if (!same_cycle) chronon_cardinality(chronon, cycle),
+      n = if (same_cycle) 1 else chronon_cardinality(cycle, own)
+    ),
+    error = function(e) NULL
+  )
+  if (is.null(size) || size$n < 1 || !is_whole_ulp(size$n)) {
+    cli::cli_abort(
+      c(
+        "Can't convert {time_granule_label(from)} chronons in a {time_granule_label(own)} cycle to {time_granule_label(chronon)} chronons in a {time_granule_label(cycle)} cycle.",
+        i = "The time is underspecified: which {time_granule_label(own)} cycle it is in isn't known."
+      ),
+      class = "mixtime_error_free_cyclical",
+      call = NULL
+    )
+  }
+
+  x <- as.numeric(if (inherits(x, "mixtime::mt_time")) vec_data(x) else x) * size$chronon
+  if (!same_cycle) x <- x %% size$cycle
+  if (discrete) as.integer(floor_ulp(x)) else x
+}

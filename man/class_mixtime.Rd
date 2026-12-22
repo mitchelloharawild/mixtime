@@ -19,6 +19,9 @@ mixtime vectors. S3 methods can be defined using the \code{mixtime::mixtime}
 class.
 }
 \details{
+All elements of a mixtime share one \link[=time_mode]{mode of time}, but can have
+different granularities, time zones and calendars.
+
 When called as a constructor, its arguments are passed to the
 \code{\link[vecvec:class_vecvec]{vecvec::class_vecvec()}} constructor:
 \itemize{

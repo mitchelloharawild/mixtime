@@ -56,7 +56,7 @@ test_that("new_mixtime() matches the class_mixtime() constructor", {
   x <- mt_linear(c(600L, 601L), chronon = cal_gregorian$month(1L))
   expect_identical(new_mixtime(x), class_mixtime(list(x)))
   expect_identical(new_mixtime(), class_mixtime(list(mt_linear())))
-  y <- mt_duration(1.5, chronon = cal_gregorian$day(1L))
+  y <- mt_linear(1.5, chronon = cal_gregorian$day(1L))
   expect_identical(new_mixtime_parts(list(x, y)), class_mixtime(list(x, y)))
   expect_identical(
     new_mixtime_parts(list(x, y), integer()),

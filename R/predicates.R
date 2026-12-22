@@ -16,45 +16,43 @@
 #' @return A logical vector the same length as `x`.
 #'
 #' @examples
-#' t <- c(yearmonth(0), month_of_year(as.Date("2020-01-01")), months(0L))
-#' time_is_linear(t)
-#' time_is_cyclical(t)
-#' time_is_duration(t)
-#'
+#' time_is_linear(c(yearmonth(0), year(2020)))
+#' time_is_cyclical(month_of_year(as.Date("2020-01-01")))
+#' time_is_duration(months(0:2))
 #' time_is_cyclical_free(month_of_year(3))
 #'
-#' @seealso [time_is_discrete()] and [time_is_continuous()] for the time domain.
+#' @seealso [time_mode()] for the mode of a whole vector, and [time_is_discrete()] and [time_is_continuous()] for the time domain.
 #'
 #' @name is_time
 #' @export
 time_is_linear <- S7::new_generic("time_is_linear", "x")
 method(time_is_linear, class_mixtime) <- vecvec::vecvec_apply_fn(time_is_linear, logical())
-method(time_is_linear, class_any) <- function(x) rep.int(FALSE, length(x))
+method(time_is_linear, class_any) <- function(x) rep.int(identical(time_mode(x), mt_linear), length(x))
 method(time_is_linear, mt_linear) <- function(x) rep.int(TRUE, length(x))
 
 #' @rdname is_time
 #' @export
 time_is_cyclical <- S7::new_generic("time_is_cyclical", "x")
 method(time_is_cyclical, class_mixtime) <- vecvec::vecvec_apply_fn(time_is_cyclical, logical())
-method(time_is_cyclical, class_any) <- function(x) rep.int(FALSE, length(x))
+method(time_is_cyclical, class_any) <- function(x) rep.int(identical(time_mode(x), mt_cyclical), length(x))
 method(time_is_cyclical, mt_cyclical) <- function(x) rep.int(TRUE, length(x))
 
 #' @rdname is_time
 #' @export
 time_is_cyclical_free <- S7::new_generic("time_is_cyclical_free", "x")
 method(time_is_cyclical_free, class_mixtime) <- vecvec::vecvec_apply_fn(time_is_cyclical_free, logical())
-method(time_is_cyclical_free, class_any) <- function(x) rep.int(FALSE, length(x))
+method(time_is_cyclical_free, class_any) <- function(x) rep.int(identical(time_mode(x), mt_cyclical_free), length(x))
 method(time_is_cyclical_free, mt_cyclical_free) <- function(x) rep.int(TRUE, length(x))
 
 #' @rdname is_time
 #' @export
 time_is_duration <- S7::new_generic("time_is_duration", "x")
 method(time_is_duration, class_mixtime) <- vecvec::vecvec_apply_fn(time_is_duration, logical())
-method(time_is_duration, class_any) <- function(x) rep.int(FALSE, length(x))
+method(time_is_duration, class_any) <- function(x) rep.int(identical(time_mode(x), mt_duration), length(x))
 method(time_is_duration, mt_duration) <- function(x) rep.int(TRUE, length(x))
 method(time_is_duration, class_Period) <- function(x) rep.int(TRUE, length(x))
 method(time_is_duration, S7::new_S3_class("difftime")) <- function(x) rep.int(TRUE, length(x))
-method(time_is_duration, S7::new_S3_class(c("hms", "difftime"))) <- function(x) rep.int(is_mixtime(as_duration(x)), length(x))
+method(time_is_duration, S7::new_S3_class(c("hms", "difftime"))) <- function(x) rep.int(identical(time_mode(x), mt_duration), length(x))
 method(time_is_cyclical_free, S7::new_S3_class(c("hms", "difftime"))) <- function(x) !time_is_duration(x)
 
 #' Test whether time is determinate at a granule's precision

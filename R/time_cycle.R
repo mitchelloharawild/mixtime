@@ -40,6 +40,6 @@ S7::method(time_cycle, mt_time) <- function(x) {
 
 # {hms} time class
 S7::method(time_cycle, S7::new_S3_class(c("hms", "difftime"))) <- function(x) {
-  if (is_mixtime(y <- as_duration(x))) return(time_cycle(y))
+  if (identical(time_mode(x), mt_duration)) return(time_cycle(as_duration(x)))
   new_duration(rep(1L, length(x)), chronon = new_granule(cal_gregorian$day))
 }

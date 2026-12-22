@@ -5,7 +5,7 @@
 #' 
 #' @param x A mixtime time vector (e.g. created with [mt_linear()]) to wrap in a mixtime class.
 #' 
-#' @return A `mixtime` object, which allows mixed-type time vectors to coexist in a single vector.
+#' @return A `mixtime` object. Its elements can have different granularities, but share one [mode of time][time_mode()].
 #' 
 #' @export
 new_mixtime <- function(x = mt_linear()) {
@@ -72,9 +72,11 @@ mixtime <- function(data, chronon = time_chronon(data), cycle = time_cycle(data)
   # An all-NA logical (e.g. an empty column read from a file) is missing time
   if (is.logical(data) && all(is.na(data))) data <- rep(NA_integer_, length(data))
 
+  mode <- time_mode(data)
+
   # Durations stay as durations, unless a cycle is requested
-  data <- as_duration(data)
-  is_duration <- missing(cycle) && is_duration_mixtime(data)
+  if (identical(mode, mt_duration)) data <- as_duration(data)
+  is_duration <- missing(cycle) && identical(mode, mt_duration)
   if (is_duration && chronon_from_data) {
     return(if (missing(discrete)) data else duration(data, discrete = discrete))
   }
@@ -137,6 +139,23 @@ mixtime <- function(data, chronon = time_chronon(data), cycle = time_cycle(data)
 
   if (is_duration) {
     return(duration(data, !!chronon, discrete = discrete))
+  }
+
+  # Underspecified cyclical time has no position on the timeline to convert
+  if (identical(mode, mt_cyclical_free)) {
+    if (is.null(cycle)) {
+      cli::cli_abort(
+        c(
+          "Can't convert underspecified cyclical time to linear time.",
+          i = "Which cycle the time is in isn't known, so it has no position on the timeline.",
+          i = "Use {.fn time_compose} to combine it with linear time (e.g. a year and a month of the year)."
+        ),
+        class = "mixtime_error_free_cyclical",
+        call = NULL
+      )
+    }
+    data <- cyclical_free_convert(data, chronon, cycle, discrete = discrete)
+    return(new_mixtime(new_mt_time(class = mode, data, chronon = chronon, cycle = cycle)))
   }
 
   # Parse text data
@@ -218,7 +237,7 @@ is_mixtime <- function(x) {
 
   # Combine all inputs into a single (possibly mixed chronon) mixtime.
   dots <- list(...)
-  if (!is_mixtime(dots[[1L]])) dots[[1L]] <- vec_cast_to_mixtime(dots[[1L]])
+  if (!is_mixtime(dots[[1L]])) dots[[1L]] <- mixtime(dots[[1L]])
   x <- do.call(c, dots)
   n_out <- if (.Generic == "range") 2L else 1L
 
@@ -251,24 +270,27 @@ is_mixtime <- function(x) {
 method(c, class_mixtime) <- function(...) {
   dots <- unname(rlang::list2(...))
   is_mt <- vapply(dots, is_mixtime, logical(1L))
-  # Cast to the mixtime inputs' type, so numbers join free cyclical time.
+  # Cast to the mixtime inputs' type, so numbers are read in its unit.
   if (!all(is_mt)) {
     to <- vctrs::vec_ptype_common(!!!dots[is_mt])
     dots[!is_mt] <- lapply(dots[!is_mt], vec_cast_to_mixtime, to = to)
   }
+  check_one_time_mode(unlist(lapply(dots, function(v) v@x), recursive = FALSE))
   do.call(utils::getS3method("c", "vecvec::vecvec"), dots)
 }
 
-# vecvec stores an assigned value as a new part without casting it, so cast
-# bare numbers to `x`'s type first (e.g. positions of free cyclical time).
+# vecvec stores an assigned value as a new part without casting or validating
+# it, so cast it to `x`'s type and check its mode first.
 #' @export
 `[<-.mixtime::mixtime` <- function(x, i, ..., value) {
-  if (!is_mixtime(value)) value <- vec_cast_to_mixtime(value, to = vec_ptype(x))
+  if (!is_mixtime(value)) value <- vec_cast_to_mixtime(value, to = x)
+  check_one_time_mode(c(x@x, value@x))
   NextMethod()
 }
 
 #' @export
 `[[<-.mixtime::mixtime` <- function(x, i, ..., value) {
-  if (!is_mixtime(value)) value <- vec_cast_to_mixtime(value, to = vec_ptype(x))
+  if (!is_mixtime(value)) value <- vec_cast_to_mixtime(value, to = x)
+  check_one_time_mode(c(x@x, value@x))
   NextMethod()
 }

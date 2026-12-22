@@ -95,5 +95,5 @@ posixct_tz <- function(x) {
 #'
 #' @export
 as_mixtime <- function(x, ...) {
-  vec_cast(x, mixtime_any())
+  if (is_bare_numeric(x)) mixtime(x) else vec_cast(x, mixtime_any())
 }

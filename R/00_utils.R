@@ -67,39 +67,33 @@ check_tz_name <- function(zone) {
   invisible(TRUE)
 }
 
-time_mode_label <- function(x) {
-  if (inherits(x, "mixtime::mt_cyclical")) {
-    "cyclical"
-  } else if (inherits(x, "mixtime::mt_cyclical_free")) {
-    # Distinct from "cyclical": a magnitude, never reduced via cyclical_position().
-    "cyclical_free"
-  } else if (inherits(x, "mixtime::mt_duration")) {
-    "duration"
-  } else {
-    "linear"
-  }
+# The distinct modes of time of the time vectors in a list, as text.
+time_mode_labels <- function(parts) {
+  mode <- lapply(parts, function(v) match(class(v), names(mt_mode_labels), nomatch = 0L))
+  mt_mode_labels[unique(unlist(mode))]
 }
+mt_mode_labels <- c(
+  "mixtime::mt_linear" = "linear time",
+  "mixtime::mt_cyclical" = "located cyclical time",
+  "mixtime::mt_cyclical_free" = "underspecified cyclical time",
+  "mixtime::mt_duration" = "durations"
+)
 
-# Operations that reduce a mixtime to mutually comparable values - comparison,
-# ordering, de-duplication - are only meaningful when every element shares one
-# mode of time: an absolute position (`mt_linear`), a position within a cycle
-# (`mt_cyclical`) and a magnitude (`mt_duration`) cannot be compared with one
-# another.
-#
-# Returns the shared mode, or `character(0)` for an empty mixtime.
-check_common_time_mode <- function(x) {
-  modes <- unique(vapply(x@x, time_mode_label, character(1L)))
+# Error if time vectors (a list) have several modes of time.
+check_one_time_mode <- function(parts) {
+  modes <- time_mode_labels(parts)
   if (length(modes) > 1L) {
     cli::cli_abort(
       c(
-        "Can't compare {.field {modes}} time in a single {.cls mixtime} vector.",
-        "i" = "Comparing, sorting and de-duplicating a {.cls mixtime} requires every element to share one mode of time."
+        "Can't mix modes of time in a {.cls mixtime} ({modes}).",
+        "i" = one_time_mode_details
       ),
+      class = "mixtime_error_mixed_modes",
       call = NULL
     )
   }
-  modes
 }
+one_time_mode_details <- "All elements must share one mode of time. Store each mode in its own vector or column."
 
 # Cyclical time compares on its position within a cycle, so those positions are
 # comparable only when every element shares one cycle. A cycle is a modulus

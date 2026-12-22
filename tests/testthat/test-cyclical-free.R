@@ -223,9 +223,11 @@ test_that("numbers combined with free values are positions counted from 1", {
   expect_equal(format(vctrs::vec_cast(0, time_of_day(0))), "00:00:00")
 })
 
-test_that("numbers keep combining with located and linear time as before", {
-  x <- vctrs::vec_c(month_of_year(yearmonth("2024-03")), 3)
-  expect_false(any(time_is_cyclical_free(x)))
+test_that("numbers can't combine with located cyclical time", {
+  expect_error(
+    vctrs::vec_c(month_of_year(yearmonth("2024-03")), 3),
+    class = "mixtime_error_ambiguous_number"
+  )
 })
 
 test_that("underspecified and located cyclical time don't convert to each other", {
@@ -236,9 +238,7 @@ test_that("underspecified and located cyclical time don't convert to each other"
   expect_error(vctrs::vec_cast(located@x[[1L]], free@x[[1L]]), "no enclosing cycle")
   expect_error(vctrs::vec_ptype2(located@x[[1L]], free@x[[1L]]), "no enclosing cycle")
 
-  # A mixtime holds them side by side, like linear time and durations.
-  both <- vctrs::vec_c(located, free)
-  expect_equal(time_is_cyclical_free(both), c(FALSE, TRUE))
+  expect_error(vctrs::vec_c(located, free), class = "vctrs_error_incompatible_type")
 })
 
 test_that("c() and assignment read numbers as free cyclical positions", {

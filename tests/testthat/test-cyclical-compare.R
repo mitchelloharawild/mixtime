@@ -130,9 +130,7 @@ test_that("empty mixtime vectors and prototypes stay comparable", {
 })
 
 test_that("comparing a mixtime requires a single mode of time", {
-  mixed <- c(yearmonth(as.Date("2020-01-15")), days(1L))
-  expect_error(unique(mixed), "share one mode of time")
-  expect_error(sort(mixed), "share one mode of time")
+  expect_error(c(yearmonth(as.Date("2020-01-15")), days(1L)), "share one mode of time")
 
   cycles <- c(day_of_week(date("2020-01-15")), day_of_month(date("2020-01-15")))
   expect_error(unique(cycles), "differing cycles")

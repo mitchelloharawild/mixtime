@@ -5,7 +5,12 @@
   # ("`x` is not a vecvec base vector") when vecvec is updated.
   assign(
     "class_mixtime",
-    S7::new_class("mixtime", parent = vecvec::class_vecvec, package = "mixtime"),
+    S7::new_class(
+      "mixtime",
+      parent = vecvec::class_vecvec,
+      package = "mixtime",
+      validator = class_mixtime@validator
+    ),
     envir = topenv()
   )
 

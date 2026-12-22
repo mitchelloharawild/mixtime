@@ -37,14 +37,12 @@ while underspecified cyclical time (e.g. bare \code{month_of_year(3)}) doesn't.
 See \code{\link[=cyclical_time]{cyclical_time()}} for the differences.
 }
 \examples{
-t <- c(yearmonth(0), month_of_year(as.Date("2020-01-01")), months(0L))
-time_is_linear(t)
-time_is_cyclical(t)
-time_is_duration(t)
-
+time_is_linear(c(yearmonth(0), year(2020)))
+time_is_cyclical(month_of_year(as.Date("2020-01-01")))
+time_is_duration(months(0:2))
 time_is_cyclical_free(month_of_year(3))
 
 }
 \seealso{
-\code{\link[=time_is_discrete]{time_is_discrete()}} and \code{\link[=time_is_continuous]{time_is_continuous()}} for the time domain.
+\code{\link[=time_mode]{time_mode()}} for the mode of a whole vector, and \code{\link[=time_is_discrete]{time_is_discrete()}} and \code{\link[=time_is_continuous]{time_is_continuous()}} for the time domain.
 }

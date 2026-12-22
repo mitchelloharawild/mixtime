@@ -948,13 +948,12 @@ NULL
 #'
 #' @noRd
 mixtime_order_proxy <- function(x, align_discrete = 0.5) {
-  mode <- check_common_time_mode(x)
   if (!length(x@x)) return(vec_proxy_order(vecvec::unvecvec(x)))
 
   # The granules each part is reduced to, read before converting the parts below
   # replaces them with bare chronon counts carrying neither granule.
   chronon <- chronon_glb_impl(lapply(x@x, function(v) attr(v, "chronon")))
-  cycle <- if (identical(mode, "cyclical")) check_common_cycle(x)
+  cycle <- if (identical(time_mode(x), mt_cyclical)) check_common_cycle(x)
 
   # Convert all time values to a common chronon, which a single part already is
   if (length(x@x) > 1L) {

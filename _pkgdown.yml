@@ -176,6 +176,7 @@ reference:
   - time_calendar
   - time_chronon
   - time_domain
+  - time_mode
   - time_cycle
 
 - title: "Extensibility methods"
